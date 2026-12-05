@@ -1,0 +1,82 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors / IDE
+.vscode/
+.idea/
+*.iml
+
+# Env files (do NOT commit secrets)
+.env
+.env.*
+!.env.example
+
+# Python (backend)
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+ENV/
+env/
+pip-wheel-metadata/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / React Native / Expo
+node_modules/
+.expo/
+web-build/
+*.tsbuildinfo
+/mobile/android/
+/mobile/ios/
+/mobile/expo-env.d.ts
+
+# Android / Mobile binary artifacts
+*.apk
+*.aab
+*.apks
+*.jks
+*.keystore
+
+# Logs & Temp
+*.log
+*.tmp
+logs/
+
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+**/ios/Flutter/.last_build_id
+**/ios/Pods/
+**/ios/.symlinks/
+**/android/.gradle/
+**/android/local.properties
+**/android/**/GeneratedPluginRegistrant.*
+flutter_*.png
+linked_*.ds
+unlinked.ds
+
+# Coverage
+coverage/
+htmlcov/
+.coverage
+
+# Local artifacts
+*.sqlite
+*.db
+mobile/.demo-samples/
+mobile/dist/
+
+# Legacy nested Flutter clone (local only, same upstream repo)
+/bill_tracker/
