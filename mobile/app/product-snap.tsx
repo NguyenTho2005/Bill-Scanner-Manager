@@ -290,21 +290,46 @@ export default function ProductSnapScreen() {
         </View>
       ) : !storedImage ? (
         <View style={styles.centerBox}>
+          <Pressable
+            onPress={() => setShowSourceSheet(true)}
+            style={[styles.pickBtn, { backgroundColor: colors.ink, width: '100%', justifyContent: 'center' }]}
+          >
+            <MaterialIcons name="camera-alt" size={20} color={colors.background} />
+            <Text style={{ color: colors.background, fontFamily: FontFamily.semiBold }}>
+              Chụp ảnh sản phẩm
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => void pickAndAnalyze('gallery')}
+            style={[styles.altBtn, { borderColor: colors.line, marginTop: 10 }]}
+          >
+            <MaterialIcons name="photo-library" size={18} color={colors.ink} />
+            <Text style={{ color: colors.ink, fontFamily: FontFamily.semiBold }}>
+              Tải ảnh từ thư viện
+            </Text>
+          </Pressable>
+
           {cloudOcrEnabled === false ? (
-            <View style={[styles.optInCard, { backgroundColor: colors.card, borderColor: colors.line }]}>
+            <View
+              style={[
+                styles.optInCard,
+                { backgroundColor: colors.card, borderColor: colors.line, marginTop: 16 },
+              ]}
+            >
               <MaterialIcons name="auto-awesome" size={28} color={colors.brandAccent} />
               <Text style={{ fontSize: 16, fontFamily: FontFamily.bold, color: colors.ink, textAlign: 'center' }}>
                 Cloud Vision AI đang tắt (chế độ riêng tư)
               </Text>
               <Text style={{ fontSize: 13, color: colors.muted, textAlign: 'center', lineHeight: 19 }}>
-                Bạn có thể dùng ngay các tính năng 100% offline, hoặc bật Cloud AI trong Cài đặt.
+                Ảnh vẫn được chụp và lưu cục bộ; bạn tự chọn danh mục và nhập số tiền. Bật Cloud AI
+                nếu muốn app tự nhận diện sản phẩm.
               </Text>
               <Pressable
                 onPress={() => router.replace('/qr-scan')}
-                style={[styles.pickBtn, { backgroundColor: colors.ink, width: '100%', justifyContent: 'center' }]}
+                style={[styles.altBtn, { borderColor: colors.line }]}
               >
-                <MaterialIcons name="qr-code-scanner" size={18} color={colors.background} />
-                <Text style={{ color: colors.background, fontFamily: FontFamily.bold }}>
+                <MaterialIcons name="qr-code-scanner" size={18} color={colors.ink} />
+                <Text style={{ color: colors.ink, fontFamily: FontFamily.semiBold }}>
                   Quét VietQR (Offline)
                 </Text>
               </Pressable>
@@ -326,23 +351,8 @@ export default function ProductSnapScreen() {
                   Mở Cài đặt bật Cloud AI
                 </Text>
               </Pressable>
-              <Pressable onPress={() => setShowSourceSheet(true)} style={{ paddingVertical: 6 }}>
-                <Text style={{ fontSize: 13, color: colors.muted }}>
-                  Hoặc chụp/chọn ảnh và nhập tay thủ công
-                </Text>
-              </Pressable>
             </View>
-          ) : (
-            <Pressable
-              onPress={() => setShowSourceSheet(true)}
-              style={[styles.pickBtn, { backgroundColor: colors.ink }]}
-            >
-              <MaterialIcons name="camera-alt" size={20} color={colors.background} />
-              <Text style={{ color: colors.background, fontFamily: FontFamily.semiBold }}>
-                Chọn nguồn ảnh sản phẩm
-              </Text>
-            </Pressable>
-          )}
+          ) : null}
         </View>
       ) : (
         <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
