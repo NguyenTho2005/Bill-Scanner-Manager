@@ -257,6 +257,16 @@ is_port_in_use() {
   return 1
 }
 
+billtracker_owned_ports() {
+  # Cổng host đang được publish bởi container của chính BillTracker
+  # (vd: 0.0.0.0:5432->5432/tcp, [::]:9000-9001->9000-9001/tcp)
+  docker ps --filter "name=^billtracker-" --format '{{.Ports}}' 2>/dev/null |
+    tr ',' '\n' |
+    sed -nE 's/.*:([0-9]+)(-([0-9]+))?->.*/\1 \3/p' |
+    awk 'NF { lo=$1; hi=($2==""?$1:$2); for (i=lo; i<=hi; i++) print i }' |
+    sort -u
+}
+
 check_ports_available() {
   if [[ -f "$PID_FILE" ]]; then
     local pid
@@ -275,13 +285,25 @@ check_ports_available() {
     ports+=(8081)
   fi
 
+  local owned_ports
+  owned_ports="$(billtracker_owned_ports || true)"
+
   local occupied=()
+  local reused=()
   local p
   for p in "${ports[@]}"; do
     if is_port_in_use "$p"; then
-      occupied+=("$p")
+      if [[ -n "$owned_ports" ]] && grep -qx "$p" <<<"$owned_ports"; then
+        reused+=("$p")
+      else
+        occupied+=("$p")
+      fi
     fi
   done
+
+  if [[ ${#reused[@]} -gt 0 ]]; then
+    echo "[INFO] Cổng ${reused[*]} đang do container BillTracker từ phiên trước giữ — tái sử dụng, không cần --stop."
+  fi
 
   if [[ ${#occupied[@]} -gt 0 ]]; then
     echo "[ERROR] Các cổng sau đang bị chiếm: ${occupied[*]}"
@@ -399,6 +421,10 @@ EXPO_FLAGS=(--go -c)
 if [[ "$MODE" == "tunnel" ]]; then
   if ! command -v cloudflared >/dev/null 2>&1; then
     echo "[WARN] Không tìm thấy 'cloudflared'. Tự động chuyển sang chế độ --lan."
+    MODE="lan"
+  elif [[ ! -d "$MOBILE_DIR/node_modules/@expo/ngrok" ]]; then
+    echo "[WARN] Thiếu '@expo/ngrok' (bắt buộc cho 'expo start --tunnel'). Tự động chuyển sang --lan."
+    echo "       Cài một lần nếu cần demo qua 4G: cd mobile && npm i -D @expo/ngrok@^4.1.0"
     MODE="lan"
   else
     echo "[1/4] Đang mở 2 Cloudflare Quick Tunnel (API :8000 & MinIO :9000)..."
