@@ -12,6 +12,7 @@ export type FailureCode =
   | 'SYNC_CONFLICT'
   | 'UNKNOWN_ERROR';
 
+// Lớp lỗi chuẩn hóa cho toàn bộ ứng dụng kèm mã lỗi và cờ cho phép thử lại
 export class AppFailure extends Error {
   public readonly code: FailureCode;
   public readonly retryable: boolean;
@@ -30,6 +31,7 @@ export class AppFailure extends Error {
   }
 }
 
+// Chuyển đổi exception bất kỳ sang AppFailure thống nhất
 export function toAppFailure(error: unknown, fallbackMessage = 'Đã xảy ra lỗi'): AppFailure {
   if (error instanceof AppFailure) {
     return error;

@@ -21,6 +21,7 @@ function mapMember(row: HouseholdMemberRow): HouseholdMember {
   };
 }
 
+// Repository quản lý nhóm hộ gia đình (lưu cache cục bộ và gọi API tạo nhóm/mời thành viên)
 export class HouseholdRepositoryImpl {
   constructor(
     private readonly db: any,

@@ -25,7 +25,9 @@ import type {
 import { AmountNumpad } from '@/shared/components/AmountNumpad';
 import { CategoryPicker } from '@/shared/components/CategoryPicker';
 
+// Màn hình tạo hoặc chỉnh sửa quy tắc giao dịch định kỳ (hàng ngày/tuần/tháng)
 export default function RecurringRuleEditScreen() {
+  // Khởi tạo state
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { colors } = useAppTheme();
   const router = useRouter();
@@ -39,6 +41,7 @@ export default function RecurringRuleEditScreen() {
   const [frequency, setFrequency] = useState<RecurringFrequency>('monthly');
   const [isActive, setIsActive] = useState(true);
 
+  // Lấy dữ liệu danh mục và thông tin quy tắc định kỳ nếu đang sửa
   useEffect(() => {
     void (async () => {
       const c = await getAppContainer();
@@ -58,6 +61,7 @@ export default function RecurringRuleEditScreen() {
     })();
   }, [id]);
 
+  // Xử lý sự kiện kiểm tra số tiền và lưu quy tắc định kỳ vào SQLite
   const handleSave = async () => {
     if (amount <= 0) {
       Alert.alert('Thiếu số tiền', 'Vui lòng nhập số tiền lớn hơn 0.');
@@ -84,6 +88,7 @@ export default function RecurringRuleEditScreen() {
     router.back();
   };
 
+  // Hiển thị giao diện
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.appBar, { borderBottomColor: colors.line }]}>

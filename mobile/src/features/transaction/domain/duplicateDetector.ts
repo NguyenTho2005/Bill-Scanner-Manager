@@ -8,7 +8,9 @@ export interface DuplicateMatch {
   readonly hoursApart: number;
 }
 
+// Phát hiện giao dịch trùng lặp dựa trên số tiền, khoảng cách thời gian (24h) và tên cửa hàng
 export class DuplicateDetector {
+// Tham số mặc định: cửa sổ thời gian 24 giờ, ngưỡng giống tên cửa hàng 0.8 và dung sai số tiền 0
   constructor(
     private readonly timeWindowHours = 24,
     private readonly merchantThreshold = 0.8,

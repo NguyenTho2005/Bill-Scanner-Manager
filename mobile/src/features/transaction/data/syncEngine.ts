@@ -52,6 +52,7 @@ const SUPPORTED_ENTITY_TYPES = new Set([
   'ai_inference',
 ]);
 
+// Giới hạn kích thước lô đồng bộ theo hợp đồng backend: đẩy <=100 op, kéo <=200, bootstrap <=100
 const MAX_PUSH_OPS = 100;
 const MAX_PULL_LIMIT = 200;
 const BOOTSTRAP_PAGE_SIZE = 100;
@@ -60,6 +61,7 @@ export function isValidSyncCursor(cursor: string): boolean {
   return /^seq_\d{18}$/.test(cursor);
 }
 
+// Bộ đồng bộ dữ liệu hai chiều bền vững: đọc cấu hình opt-in, kéo từ server và đẩy hàng đợi outbox
 export class DurableSyncEngine {
   constructor(
     private readonly db: any,
@@ -118,6 +120,7 @@ export class DurableSyncEngine {
     return (await this.getMetadata(META_KEYS.serverCursor)) ?? '';
   }
 
+  // Thực thi một chu kỳ đồng bộ đầy đủ (pull -> push -> backup ảnh) nếu người dùng đã bật
   async runSyncCycle(): Promise<SyncCycleReport> {
     const caps = await this.getCapabilitySettings();
     if (!caps.syncEnabled && !caps.mediaBackupEnabled) {
@@ -172,6 +175,7 @@ export class DurableSyncEngine {
     }
   }
 
+  // Kéo dữ liệu từ server: bootstrap phân trang cho máy mới rồi kéo tăng dần theo server_cursor
   async pullAll(): Promise<number> {
     let cursor = await this.getServerCursor();
     let totalApplied = 0;
@@ -272,6 +276,7 @@ export class DurableSyncEngine {
     return totalApplied;
   }
 
+  // Đẩy các thao tác đang chờ trong sync_outbox theo thứ tự FIFO và xử lý phản hồi ack/conflict
   async flushOutboxBatch(): Promise<{ pushedCount: number; conflictCount: number }> {
     const deviceId = (await this.auth.getDeviceId()) ?? '';
     if (!deviceId) {
@@ -362,6 +367,7 @@ export class DurableSyncEngine {
     return { pushedCount, conflictCount };
   }
 
+  // Áp dụng từng thay đổi nhận từ server (upsert hoặc xóa mềm) vào bảng SQLite tương ứng
   private async applyChange(
     trx: typeof this.db,
     change: {
@@ -776,6 +782,7 @@ export class DurableSyncEngine {
     }
   }
 
+  // Xử lý xung đột đồng bộ theo quy tắc server-wins và lưu bản sao cục bộ có thể khôi phục
   private async handleServerConflict(
     trx: typeof this.db,
     conflict: {
@@ -881,6 +888,7 @@ export class DurableSyncEngine {
           throw err;
         }
         attempt++;
+        // Thời gian chờ backoff tăng theo cấp số nhân (baseDelayMs * 2^(attempt-1)) kèm jitter ngẫu nhiên 0..49ms
         const exp = this.baseDelayMs * Math.pow(2, attempt - 1);
         const jitter = Math.floor(Math.random() * 50);
         await this.sleep(exp + jitter);

@@ -108,6 +108,7 @@ function hasLeadingMinus(flat: string, matchIndex: number): boolean {
   return /(?:^|[\s(,;:])-\s*$/.test(prefix);
 }
 
+// Trích xuất giá trị tiền tệ từ một vế câu chi tiêu tiếng Việt (hỗ trợ cả "1tr2", "45k5")
 function extractAmountFromSegment(segment: string): ExtractedAmountHit | null {
   const flat = stripDiacritics(segment.toLowerCase());
 
@@ -167,6 +168,7 @@ function extractAmountFromSegment(segment: string): ExtractedAmountHit | null {
   return candidates[0] ?? null;
 }
 
+// Trình phân tách chuỗi thông báo biến động số dư ngân hàng (SMS/notification)
 function tryParseBankSms(raw: string, baseDate: Date): MultiExpenseDraft | null {
   const flat = stripDiacritics(raw.toLowerCase());
   const isBankMsg =

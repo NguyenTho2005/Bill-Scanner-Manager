@@ -37,7 +37,9 @@ const PAYMENT_LABELS: Record<string, string> = {
   other: 'Khác',
 };
 
+// Màn hình xem chi tiết hóa đơn/giao dịch kèm ảnh chụp, danh sách món hàng và nút sửa/xóa
 export default function TransactionDetailScreen() {
+  // Khởi tạo state
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useAppTheme();
   const router = useRouter();
@@ -45,6 +47,7 @@ export default function TransactionDetailScreen() {
   const [lineItems, setLineItems] = useState<ParsedLineItem[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Lấy dữ liệu chi tiết giao dịch và các dòng món hàng (nếu là hóa đơn OCR)
   const load = useCallback(async () => {
     if (!id) return;
     const { transactionRepo } = await getAppContainer();
@@ -62,6 +65,7 @@ export default function TransactionDetailScreen() {
     }, [load]),
   );
 
+  // Xử lý sự kiện xóa mềm giao dịch sau khi người dùng xác nhận
   const handleDelete = () => {
     if (!tx) return;
     Alert.alert('Xác nhận xóa', 'Giao dịch sẽ được xóa khỏi danh sách.', [
@@ -106,6 +110,7 @@ export default function TransactionDetailScreen() {
   const catHex = intColorToHex(tx.category?.colorValue ?? 0xff9e9e9e);
   const isExpense = tx.type === 'expense';
 
+  // Hiển thị giao diện
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.appBar, { borderBottomColor: colors.line }]}>

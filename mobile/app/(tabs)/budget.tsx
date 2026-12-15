@@ -26,13 +26,16 @@ import { forecastBudget } from '@/features/budget/domain/budgetForecaster';
 import type { CategoryBudgetProgress } from '@/features/budget/domain/entities/budget';
 import { CategoryIcon } from '@/shared/components/CategoryIcon';
 
+// Màn hình quản lý ngân sách theo danh mục, tiến độ sử dụng và dự báo cuối kỳ
 export default function BudgetListScreen() {
+  // Khởi tạo state
   const { colors } = useAppTheme();
   const router = useRouter();
   const [items, setItems] = useState<CategoryBudgetProgress[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
+  // Lấy dữ liệu tiến độ ngân sách tháng hiện tại
   const load = useCallback(async () => {
     const { budgetRepo } = await getAppContainer();
     const list = await budgetRepo.getBudgetProgressList(new Date());
@@ -47,6 +50,7 @@ export default function BudgetListScreen() {
     }, [load]),
   );
 
+  // Xử lý nghiệp vụ: tính tổng hạn mức toàn kỳ và dự báo các danh mục có nguy cơ vượt mức
   const totalLimit = sumMoney(items.map((i) => i.budget.amountLimit));
   const totalSpent = sumMoney(items.map((i) => i.spentAmount));
   const totalLimitScaled = parseScaledAmount(totalLimit);
@@ -54,6 +58,7 @@ export default function BudgetListScreen() {
   const totalPct =
     totalLimitScaled > 0n ? Number((totalSpentScaled * 100n) / totalLimitScaled) : 0;
   const totalRemaining = subtractMoney(totalLimit, totalSpent);
+  // Ngưỡng đổi màu tổng quan: >=100% màu lỗi (đỏ), >=80% cảnh báo (cam), dưới 80% bình thường
   const summaryColor =
     totalPct >= 100 ? colors.error : totalPct >= 80 ? colors.warning : colors.ink;
 
@@ -73,6 +78,7 @@ export default function BudgetListScreen() {
       .filter((f) => f.forecast.severity !== 'on_track');
   }, [items]);
 
+  // Xử lý sự kiện xóa ngân sách sau khi người dùng xác nhận
   const handleDelete = (id: string, name: string) => {
     Alert.alert('Xóa ngân sách', `Bạn có chắc muốn xóa ngân sách "${name}"?`, [
       { text: 'Hủy', style: 'cancel' },
@@ -88,6 +94,7 @@ export default function BudgetListScreen() {
     ]);
   };
 
+  // Hiển thị giao diện
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       <View style={[styles.appBar, { borderBottomColor: colors.line }]}>
@@ -187,6 +194,7 @@ export default function BudgetListScreen() {
                   styles.fill,
                   {
                     backgroundColor: summaryColor,
+                    // Giới hạn thanh tiến trình trong khoảng 0% đến 100% dù chi tiêu vượt mức
                     width: `${Math.min(100, Math.max(0, totalPct))}%`,
                   },
                 ]}

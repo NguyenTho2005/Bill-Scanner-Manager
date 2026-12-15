@@ -14,6 +14,7 @@ const ICON_MAP: Record<string, keyof typeof MaterialIcons.glyphMap> = {
   more_horiz: 'category',
 };
 
+// Ánh xạ tên icon danh mục trong DB sang glyph của MaterialIcons
 export function CategoryIcon({
   icon,
   size = 22,

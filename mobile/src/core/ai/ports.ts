@@ -2,6 +2,7 @@ import type { ReceiptExtractionResult } from '@/features/receipt-scan/domain/ent
 import type { CategorySuggestion } from './labelToCategoryMapper';
 import type { PriceOcrResult } from './priceTextExtractor';
 
+// Cổng giao tiếp trừu tượng cho các dịch vụ phân loại sản phẩm, OCR hóa đơn và đọc giá
 export interface ImageLabelResult {
   readonly label: string;
   readonly confidence: number;

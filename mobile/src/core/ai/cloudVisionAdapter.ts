@@ -15,6 +15,7 @@ import type {
   ReceiptOcrService,
 } from './ports';
 
+// Giới hạn kích thước base64 tương ứng 5 MB ảnh sau khi nén
 const MAX_BASE64_LENGTH = Math.ceil((5 * 1024 * 1024 * 4) / 3);
 
 export interface ByoLlmConfig {
@@ -77,6 +78,7 @@ interface BackendProductPayload {
   model?: string;
 }
 
+// Trích xuất đối tượng JSON từ phản hồi văn bản của LLM/Vision
 function extractJsonObject(text: string): Record<string, unknown> {
   const trimmed = text.trim();
   const fence = /```(?:json)?\s*(\{[\s\S]*\})\s*```/.exec(trimmed);
@@ -95,6 +97,7 @@ function extractJsonObject(text: string): Record<string, unknown> {
   return parsed as Record<string, unknown>;
 }
 
+// Chuẩn hóa kết quả nhận dạng OCR hóa đơn từ API về thực thể ReceiptExtractionResult
 function mapReceiptPayload(data: BackendReceiptPayload): ReceiptExtractionResult {
   const total = data.total ? normalizeCanonicalDecimal(data.total) : null;
   const totalConfidence = data.total_confidence ?? (total ? 0.85 : null);
@@ -123,10 +126,12 @@ function mapReceiptPayload(data: BackendReceiptPayload): ReceiptExtractionResult
     paymentMethod: data.payment_method ?? null,
     lineItems,
     overallConfidence,
+    // Nếu tổng tiền bị thiếu hoặc độ tin cậy < 0.7 thì gắn cờ yêu cầu người dùng kiểm tra lại
     requiresReview: data.requires_review ?? (total === null || (totalConfidence ?? 0) < 0.7),
   };
 }
 
+// Client Cloud Vision AI: chỉ chạy khi người dùng bật opt-in, hỗ trợ backend hoặc BYO key
 export class CloudVisionClient {
   private readonly productCache = new Map<string, {
     classification: ProductClassificationResult;
@@ -139,6 +144,7 @@ export class CloudVisionClient {
     private readonly readBase64: ImageBase64Reader = defaultImageBase64Reader,
   ) {}
 
+  // Kiểm tra quyền bật Cloud OCR, đọc ảnh base64 và giới hạn dung lượng tối đa 5 MB
   async assertEnabledAndReadImage(imageUri: string): Promise<string> {
     const enabled = await this.config.isCloudOcrEnabled();
     if (!enabled) {
@@ -155,6 +161,7 @@ export class CloudVisionClient {
     return b64;
   }
 
+  // Nhận dạng OCR hóa đơn: ưu tiên gọi backend khi đã đăng nhập, ngược lại dùng BYO key
   async analyzeReceipt(imageUri: string): Promise<ReceiptExtractionResult> {
     const b64 = await this.assertEnabledAndReadImage(imageUri);
     const signedIn = await this.config.isSignedIn();
@@ -171,6 +178,7 @@ export class CloudVisionClient {
     return mapReceiptPayload(raw as unknown as BackendReceiptPayload);
   }
 
+  // Phân loại sản phẩm và gợi ý giá bán từ ảnh chụp (có cache LRU tối đa 5 ảnh)
   async classifyProduct(imageUri: string): Promise<{
     classification: ProductClassificationResult;
     suggestedAmount: string | null;
@@ -217,6 +225,7 @@ export class CloudVisionClient {
         : null,
     };
 
+    // Giới hạn cache phân loại sản phẩm tối đa 5 ảnh gần nhất (FIFO) để tiết kiệm RAM
     if (this.productCache.size >= 5) {
       const firstKey = this.productCache.keys().next().value;
       if (firstKey) this.productCache.delete(firstKey);
@@ -257,6 +266,7 @@ export class CloudVisionClient {
     return (await res.json()) as T;
   }
 
+  // Gọi trực tiếp API Vision (Gemini hoặc OpenAI-compatible) bằng khóa cá nhân của người dùng
   private async callByoVision(
     byo: ByoLlmConfig,
     prompt: string,

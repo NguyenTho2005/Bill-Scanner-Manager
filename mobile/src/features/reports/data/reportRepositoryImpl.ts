@@ -41,9 +41,11 @@ export interface ReportSummary {
   readonly monthlyTrends: readonly MonthlyTrendPoint[];
 }
 
+// Repository tổng hợp số liệu thống kê chi tiêu theo tháng, danh mục và xu hướng 6 tháng
 export class DrizzleReportRepository {
   constructor(private readonly db: any) {}
 
+  // Thống kê chi tiêu tháng: tổng thu/chi, chênh lệch MoM, cơ cấu danh mục và top 5 khoản chi
   async getMonthlyReport(month: Date): Promise<ReportSummary> {
     const start = startOfMonth(month);
     const end = endOfMonth(month);
@@ -126,6 +128,7 @@ export class DrizzleReportRepository {
         transactionCount: catCounts.get(catId) ?? 0,
       });
     }
+    // Sắp xếp danh mục chi tiêu giảm dần theo tổng tiền và lấy tối đa 5 khoản chi lớn nhất
     categorySpendings.sort((a, b) =>
       parseScaledAmount(b.amount) > parseScaledAmount(a.amount) ? 1 : -1,
     );
@@ -151,6 +154,7 @@ export class DrizzleReportRepository {
       prevScaled += parseScaledAmount(normalizeCanonicalDecimal(p.amount));
     }
     const previousMonthExpense = formatCanonicalDecimal(prevScaled);
+    // Công thức tính phần trăm tăng/giảm chi tiêu so với tháng trước (MoM)
     const momChangePercent =
       prevScaled > 0n
         ? Number(((totalExpenseScaled - prevScaled) * 1000n) / prevScaled) / 10

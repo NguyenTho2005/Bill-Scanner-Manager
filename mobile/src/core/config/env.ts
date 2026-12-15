@@ -12,6 +12,7 @@ export interface AppConfig {
   readonly appleClientId: string | null;
 }
 
+// Chuẩn hóa URL API tùy chọn và bắt buộc dùng HTTPS trên môi trường production
 function normalizeOptionalUrl(raw: string | undefined, appEnv: AppEnvironment): string | null {
   const trimmed = raw?.trim();
   if (!trimmed) {
@@ -29,6 +30,7 @@ function normalizeOptionalUrl(raw: string | undefined, appEnv: AppEnvironment): 
   return parsed.toString().replace(/\/+$/, '');
 }
 
+// Đọc và kiểm tra biến môi trường EXPO_PUBLIC_* lúc khởi động ứng dụng
 export function loadAppConfig(
   rawEnv: Record<string, string | undefined> = process.env,
 ): AppConfig {

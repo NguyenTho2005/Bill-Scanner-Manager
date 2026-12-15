@@ -25,6 +25,7 @@ export interface DeviceInfo {
 
 export type FetchLike = typeof fetch;
 
+// Quản lý xác thực đám mây: đổi OIDC token, làm mới JWT an toàn (single-flight) và quản lý thiết bị
 export class CloudAuthManager {
   private accessToken: string | null = null;
   private refreshInFlight: Promise<string | null> | null = null;
@@ -54,6 +55,7 @@ export class CloudAuthManager {
     return this.store.getItem(AUTH_KEYS.userId);
   }
 
+  // Đổi id_token từ nhà cung cấp OIDC lấy cặp access/refresh token của BillTracker
   async exchangeOidcToken(params: {
     provider: 'google' | 'apple' | 'dev_mock';
     idToken: string;
@@ -156,6 +158,7 @@ export class CloudAuthManager {
     return this.refreshInFlight;
   }
 
+  // Gọi API có đính kèm Bearer token và tự động làm mới token một lần nếu gặp 401
   async authenticatedFetch(path: string, init: RequestInit = {}): Promise<Response> {
     const url = this.requireBaseUrl();
     let token = this.accessToken ?? (await this.refreshAccessToken());
@@ -226,6 +229,7 @@ export class CloudAuthManager {
     }
   }
 
+  // Xóa toàn bộ thông tin xác thực đám mây cục bộ mà không ảnh hưởng dữ liệu SQLite
   async signOutLocal(): Promise<void> {
     this.accessToken = null;
     await this.store.deleteItem(AUTH_KEYS.refreshToken);

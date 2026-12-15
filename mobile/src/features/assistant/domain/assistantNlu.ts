@@ -106,6 +106,7 @@ export function stripTimePhrases(normalized: string): string {
   return squashWhitespace(result);
 }
 
+// Phân giải cụm từ chỉ khoảng thời gian tiếng Việt (hôm qua, tuần này, tháng N...)
 export function resolveAssistantTimeFrame(normalized: string, now: Date): AssistantTimeFrame {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
   const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -205,6 +206,7 @@ export function resolveAssistantTimeFrame(normalized: string, now: Date): Assist
   );
 }
 
+// Bộ hiểu ngôn ngữ tự nhiên tiếng Việt (NLU) chạy offline cho trợ lý chi tiêu
 export class AssistantNlu {
   constructor(private readonly categories: readonly Category[]) {}
 
@@ -247,6 +249,7 @@ export class AssistantNlu {
     return best;
   }
 
+  // Phân loại câu hỏi vào một trong 13 intent dựa trên từ khóa và số tiền trích xuất
   private resolveIntent(normalized: string, amount: DecimalString | null): AssistantIntent {
     const has = (kws: readonly string[]) => kws.some((k) => normalized.includes(k));
 
@@ -334,6 +337,7 @@ export class AssistantNlu {
     return 'unknown';
   }
 
+  // Giới hạn số kết quả trả về trong khoảng 1..20 (mặc định 5 khi câu hỏi không nêu số lượng)
   private resolveLimit(normalized: string): number {
     const m = /(?:top|(\d+)\s*(?:khoan|giao dich|mon|lan))/.exec(normalized);
     const raw = m?.[1] ?? /\d+/.exec(normalized)?.[0] ?? '';

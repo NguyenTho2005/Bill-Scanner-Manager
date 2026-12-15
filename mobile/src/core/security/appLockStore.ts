@@ -12,6 +12,7 @@ interface AppLockState {
   markBackground: (timestamp?: number) => void;
 }
 
+// Store Zustand quản lý trạng thái khóa/mở khóa ứng dụng trong phiên chạy
 export const useAppLockStore = create<AppLockState>((set) => ({
   isUnlocked: true,
   lockEnabled: false,

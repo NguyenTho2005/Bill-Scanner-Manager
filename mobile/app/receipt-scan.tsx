@@ -40,7 +40,9 @@ interface EditableLineItem {
   confidence: number;
 }
 
+// Màn hình Quét hóa đơn: chụp/chọn ảnh, nhận dạng OCR (opt-in), cho phép sửa và lưu món hàng
 export default function ReceiptScanScreen() {
+  // Khởi tạo state
   const { colors } = useAppTheme();
   const router = useRouter();
 
@@ -63,6 +65,7 @@ export default function ReceiptScanScreen() {
   const [note, setNote] = useState('');
   const [lineItems, setLineItems] = useState<EditableLineItem[]>([]);
 
+  // Lấy dữ liệu danh mục và kiểm tra quyền bật Cloud Vision OCR
   useFocusEffect(
     useCallback(() => {
       void (async () => {
@@ -81,6 +84,7 @@ export default function ReceiptScanScreen() {
     }, [storedImage]),
   );
 
+  // Xử lý nghiệp vụ: xin quyền camera/thư viện, nén ảnh, gọi OCR và hợp nhất kết quả vào form
   const pickAndOcr = useCallback(
     async (mode: 'camera' | 'gallery') => {
       setShowSourceSheet(false);
@@ -96,6 +100,7 @@ export default function ReceiptScanScreen() {
           return;
         }
 
+        // Hóa đơn nhiều chữ nên dùng quality 0.9 (trong khoảng 0..1) để giữ độ sắc nét cho OCR
         const result =
           mode === 'camera'
             ? await ImagePicker.launchCameraAsync({ quality: 0.9, mediaTypes: ['images'] })
@@ -184,6 +189,7 @@ export default function ReceiptScanScreen() {
     [amount, amountEdited, merchant, merchantEdited, occurredAt, paymentMethod],
   );
 
+  // Xử lý sự kiện lưu hóa đơn, kết quả trích xuất OCR và danh sách từng món hàng đã chỉnh sửa
   const handleSave = async () => {
     if (amount <= 0) {
       Alert.alert('Thiếu số tiền', 'Vui lòng nhập tổng tiền lớn hơn 0.');
@@ -195,6 +201,7 @@ export default function ReceiptScanScreen() {
       const now = new Date();
       const txId = generateId();
       const mediaId = generateId();
+      // Nếu kết quả OCR cần rà soát thì lưu trạng thái needs_review thay vì confirmed
       const requiresReview = extraction?.requiresReview ?? false;
 
       await c.transactionRepo.createTransaction(
@@ -290,6 +297,7 @@ export default function ReceiptScanScreen() {
     }
   };
 
+  // Hiển thị giao diện
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.appBar, { borderBottomColor: colors.line }]}>

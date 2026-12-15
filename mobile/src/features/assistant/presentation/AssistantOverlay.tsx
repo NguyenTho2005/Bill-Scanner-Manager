@@ -35,6 +35,7 @@ const SETTINGS_KEYS = {
   apiKey: 'bt.assistant.api_key', // SecureStore ONLY
 } as const;
 
+// Nạp và lưu cấu hình trợ lý AI (API key luôn được tách riêng vào SecureStore)
 export async function loadAssistantSettings(): Promise<AssistantSettings> {
   const { db } = await getAppContainer();
   const rows: { key: string; value: string }[] = await db.select().from(schema.syncMetadata);
@@ -77,6 +78,7 @@ export async function saveAssistantSettings(settings: AssistantSettings): Promis
   }
 }
 
+// Gọi trực tiếp LLM đám mây (BYO key) chỉ với số liệu tổng hợp khi NLU cục bộ không hiểu
 async function queryCloudLlm(
   settings: AssistantSettings,
   snapshot: string,
@@ -137,6 +139,7 @@ const STARTER_PROMPTS = [
   'Cà phê 45k',
 ];
 
+// Popup chat trợ lý chi tiêu: ưu tiên xử lý offline trên thiết bị, tùy chọn fallback cloud LLM
 export function AssistantPopup({
   visible,
   onClose,
@@ -146,6 +149,7 @@ export function AssistantPopup({
   readonly onClose: () => void;
   readonly onTransactionCreated?: () => void;
 }) {
+  // Khởi tạo state
   const { colors } = useAppTheme();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -179,6 +183,7 @@ export function AssistantPopup({
     })();
   }, [visible]);
 
+  // Xử lý sự kiện gửi câu hỏi: lưu tin nhắn, chạy NLU offline và fallback cloud nếu được bật
   const sendMessage = async (textToSend?: string) => {
     const text = (textToSend ?? input).trim();
     if (!text || thinking) return;
@@ -264,6 +269,7 @@ export function AssistantPopup({
     }
   };
 
+  // Xác nhận lưu bản nháp giao dịch từ khung chat vào sổ chi tiêu SQLite
   const handleConfirmDraft = async (msgId: string, draft: TransactionDraft) => {
     const container = await getAppContainer();
     const now = new Date();
@@ -572,6 +578,7 @@ export function AssistantPopup({
   );
 }
 
+// Modal cấu hình nhà cung cấp LLM đám mây và API key cá nhân (BYO key)
 export function AssistantSettingsModal({
   visible,
   initialSettings,

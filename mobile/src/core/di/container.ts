@@ -27,6 +27,7 @@ import { MediaBackupService } from '@/features/transaction/data/mediaBackupServi
 import { DurableSyncEngine } from '@/features/transaction/data/syncEngine';
 import { DrizzleTransactionRepository } from '@/features/transaction/data/transactionRepositoryImpl';
 
+// Bộ chứa dependency injection khởi tạo toàn bộ repository, service và adapter dùng chung
 export interface AppContainer {
   readonly config: AppConfig;
   readonly db: AppDb;
@@ -52,6 +53,7 @@ export interface AppContainer {
 
 let containerPromise: Promise<AppContainer> | null = null;
 
+// Trả về singleton AppContainer, chỉ khởi tạo một lần duy nhất trong vòng đời ứng dụng
 export function getAppContainer(): Promise<AppContainer> {
   if (!containerPromise) {
     containerPromise = buildAppContainer();
@@ -90,6 +92,7 @@ async function buildAppContainer(): Promise<AppContainer> {
   const imageStorage = new LocalImageStorageService();
   const dataManagement = new LocalDataManagementService(db);
 
+  // Khởi tạo adapter Cloud Vision AI (tự định tuyến qua backend khi đã đăng nhập hoặc BYO key cục bộ)
   const cloudVisionClient = new CloudVisionClient({
     isCloudOcrEnabled: async () => (await syncEngine.getCapabilitySettings()).cloudOcrEnabled,
     isSignedIn: () => authManager.isSignedIn(),

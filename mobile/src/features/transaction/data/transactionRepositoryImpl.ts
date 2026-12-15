@@ -156,12 +156,14 @@ export function serializeLineItemPayload(
   };
 }
 
+// Repository quản lý giao dịch, media đính kèm và dữ liệu OCR hóa đơn trên SQLite cục bộ
 export class DrizzleTransactionRepository implements TransactionRepository {
   constructor(
     private readonly db: any,
     private readonly onAfterMutation?: () => Promise<void>,
   ) {}
 
+  // Tìm kiếm và lọc hóa đơn/giao dịch theo danh mục, khoảng ngày, số tiền và từ khóa tiếng Việt
   async getTransactions(filter?: TransactionFilter): Promise<Transaction[]> {
     const conditions: SQL[] = [];
     if (!filter?.includeDeleted) {
@@ -201,6 +203,7 @@ export class DrizzleTransactionRepository implements TransactionRepository {
         ),
       )
       .where(whereClause)
+      // Sắp xếp giao dịch mới nhất lên đầu theo ngày phát sinh và ngày tạo (đảo desc -> asc để đảo chiều)
       .orderBy(desc(schema.transactions.occurredAt), desc(schema.transactions.createdAt));
 
     const minScaled = filter?.minAmount ? parseScaledAmount(filter.minAmount) : null;
@@ -219,6 +222,7 @@ export class DrizzleTransactionRepository implements TransactionRepository {
       const scaled = parseScaledAmount(tx.amount);
       if (minScaled !== null && scaled < minScaled) return false;
       if (maxScaled !== null && scaled > maxScaled) return false;
+      // includes cho phép tìm kiếm khớp một phần không dấu trên cửa hàng, ghi chú và tên danh mục
       if (normalizedSearch) {
         const haystack = normalizeVietnamese(
           `${tx.merchant ?? ''} ${tx.note ?? ''} ${tx.category?.name ?? ''}`,
@@ -229,6 +233,7 @@ export class DrizzleTransactionRepository implements TransactionRepository {
     });
   }
 
+  // Lấy chi tiết một giao dịch kèm danh mục và ảnh đính kèm (bỏ qua bản ghi đã xóa mềm)
   async getTransactionById(id: string): Promise<Transaction | null> {
     const rows: {
       transactions: TransactionRow;
@@ -252,6 +257,7 @@ export class DrizzleTransactionRepository implements TransactionRepository {
     return mapTransactionRow(first.transactions, first.categories, first.transaction_medias);
   }
 
+  // Thêm hóa đơn/giao dịch mới cùng ảnh đính kèm và ghi nhận hàng đợi đồng bộ sync_outbox
   async createTransaction(
     txEntity: Transaction,
     options?: {
@@ -337,6 +343,7 @@ export class DrizzleTransactionRepository implements TransactionRepository {
     }
   }
 
+  // Lưu hàng loạt nhiều giao dịch trong cùng một transaction (dùng cho nhập đa giao dịch)
   async createTransactionsBatch(
     txEntities: readonly Transaction[],
     options?: { readonly enqueueSync?: boolean },
@@ -394,6 +401,7 @@ export class DrizzleTransactionRepository implements TransactionRepository {
     }
   }
 
+  // Sửa hóa đơn/giao dịch hiện có và đẩy bản ghi cập nhật vào hàng đợi sync_outbox
   async updateTransaction(
     txEntity: Transaction,
     options?: { readonly enqueueSync?: boolean },
@@ -503,6 +511,7 @@ export class DrizzleTransactionRepository implements TransactionRepository {
     }
   }
 
+  // Lưu kết quả trích xuất OCR hóa đơn (giữ rawText cục bộ) và thay thế danh sách món hàng
   async saveReceiptScanData(params: {
     readonly transactionId: string;
     readonly extraction: ReceiptExtractionResult;

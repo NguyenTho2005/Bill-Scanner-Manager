@@ -16,13 +16,16 @@ import { useAppTheme } from '@/core/theme/ThemeProvider';
 import { AppRadius, FontFamily } from '@/core/theme/tokens';
 import type { Household } from '@/features/households/domain/entities/household';
 
+// Màn hình quản lý nhóm hộ gia đình: tạo nhóm mới, tham gia bằng mã mời và xem thành viên
 export default function HouseholdBudgetScreen() {
+  // Khởi tạo state
   const { colors } = useAppTheme();
   const router = useRouter();
   const [households, setHouseholds] = useState<Household[]>([]);
   const [newName, setNewName] = useState('');
   const [inviteCode, setInviteCode] = useState('');
 
+  // Lấy dữ liệu danh sách nhóm hộ gia đình từ cache cục bộ
   const load = useCallback(async () => {
     const { householdRepo } = await getAppContainer();
     setHouseholds(await householdRepo.listLocalHouseholds());
@@ -34,6 +37,7 @@ export default function HouseholdBudgetScreen() {
     }, [load]),
   );
 
+  // Xử lý sự kiện tạo nhóm mới hoặc tham gia nhóm qua API đám mây
   const handleCreate = async () => {
     if (!newName.trim()) return;
     try {
@@ -64,6 +68,7 @@ export default function HouseholdBudgetScreen() {
     }
   };
 
+  // Hiển thị giao diện
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.appBar, { borderBottomColor: colors.line }]}>

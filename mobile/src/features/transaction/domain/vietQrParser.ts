@@ -169,6 +169,7 @@ function tryParseTlvSafe(raw: string): Map<string, string> | null {
   }
 }
 
+// Kiểm tra checksum CRC-16 ở thẻ 63 của mã QR EMVCo trước khi trích xuất dữ liệu
 function verifyEmvCrcIfPresent(raw: string, rootTags: Map<string, string>): void {
   const crcValue = rootTags.get('63');
   if (!crcValue) return;

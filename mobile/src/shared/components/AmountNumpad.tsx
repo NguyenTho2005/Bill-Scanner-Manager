@@ -19,6 +19,8 @@ const ROWS: readonly (readonly string[])[] = [
   ['000', '0', 'BACKSPACE'],
 ];
 
+// Bàn phím số nhập tiền VND nhanh có phản hồi xúc giác (haptic) và phím "000"
+// Giới hạn mặc định maxDigits = 11 chữ số (tối đa hàng chục tỷ VND)
 export function AmountNumpad({
   amount,
   onAmountChanged,
@@ -39,6 +41,7 @@ export function AmountNumpad({
     }
 
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    // Phím "000" chỉ hoạt động khi số tiền hiện tại khác 0 để tránh dãy số 0 vô nghĩa
     if (key === '000' && amount === 0) return;
 
     const currentStr = amount === 0 ? '' : String(Math.floor(amount));

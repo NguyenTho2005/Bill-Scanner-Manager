@@ -144,6 +144,7 @@ function normalizeDate(value: string | number | null | undefined, fallback = new
   return Number.isNaN(parsed.getTime()) ? fallback : parsed;
 }
 
+// Khôi phục dữ liệu từ bản sao lưu JSON (tương thích cả bản Flutter cũ) trong một transaction
 export async function importLegacyBackup(db: any, payload: LegacyBackupPayload): Promise<LegacyImportResult> {
   let categoriesImported = 0;
   let transactionsImported = 0;

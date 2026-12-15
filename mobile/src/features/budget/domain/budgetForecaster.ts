@@ -11,6 +11,7 @@ import type {
 
 const MS_PER_DAY = 86_400_000;
 
+// Dự báo tổng chi cuối kỳ ngân sách dựa trên tốc độ chi tiêu trung bình mỗi ngày
 export function forecastBudget(params: {
   readonly spentAmount: DecimalString;
   readonly amountLimit: DecimalString;
@@ -33,6 +34,7 @@ export function forecastBudget(params: {
     return buildForecast(spentAmount, amountLimit, totalDays, totalDays, nearLimitFraction);
   }
 
+  // Ép tối thiểu 0.5 ngày đã trôi qua ở đầu kỳ để tránh chia cho 0 hoặc dự báo vọt quá cao ngày đầu tháng
   const elapsedDaysRaw = (now.getTime() - periodStart.getTime()) / MS_PER_DAY;
   const daysElapsed = elapsedDaysRaw < 0.5 ? 0.5 : elapsedDaysRaw;
   return buildForecast(spentAmount, amountLimit, daysElapsed, totalDays, nearLimitFraction);
@@ -61,6 +63,7 @@ function buildForecast(
   const nearLimitScaled =
     (limitScaled * BigInt(Math.round(nearLimitFraction * 1000))) / 1000n;
 
+  // Phân loại mức độ rủi ro vượt ngân sách theo ngưỡng nearLimitFraction (mặc định 0.8)
   let severity: BudgetForecastSeverity = 'on_track';
   if (overspendScaled > 0n) {
     severity = 'likely_exceed';

@@ -1,3 +1,4 @@
+// Các hàm tiện ích xử lý và định dạng ngày giờ hiển thị tiếng Việt
 export function startOfMonth(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), 1, 0, 0, 0, 0);
 }
@@ -23,6 +24,7 @@ export function toDisplayDateTime(date: Date): string {
   return `${toDisplayTime(date)} · ${toDisplayDate(date)}`;
 }
 
+// Quy đổi ngày giao dịch thành nhãn tương đối (Hôm nay, Hôm qua hoặc ngày tháng)
 export function toRelativeLabel(date: Date, now: Date = new Date()): string {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());

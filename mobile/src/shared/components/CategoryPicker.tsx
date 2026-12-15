@@ -11,6 +11,7 @@ interface CategoryPickerProps {
   readonly onCategorySelected: (cat: Category) => void;
 }
 
+// Thanh chọn danh mục chi tiêu cuộn ngang kèm biểu tượng và màu đặc trưng
 export function CategoryPicker({
   categories,
   selectedCategoryId,
@@ -75,6 +76,7 @@ export function CategoryPicker({
 }
 
 const styles = StyleSheet.create({
+  // Chiều rộng mỗi thẻ danh mục (72px) và chiều cao danh sách cuộn ngang (90px)
   listContent: {
     paddingHorizontal: 16,
     height: 90,

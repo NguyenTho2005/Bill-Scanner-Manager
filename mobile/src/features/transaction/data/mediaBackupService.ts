@@ -93,6 +93,7 @@ async function defaultExpoMediaFileReader(uri: string): Promise<MediaFileData | 
   };
 }
 
+// Dịch vụ sao lưu ảnh giao dịch lên S3/MinIO qua pre-signed URL và kiểm tra kích thước/SHA-256
 export class MediaBackupService {
   constructor(
     private readonly auth: CloudAuthManager,
@@ -101,6 +102,7 @@ export class MediaBackupService {
     private readonly fileReader: MediaFileReader = defaultExpoMediaFileReader,
   ) {}
 
+  // Quy trình upload 3 bước: xin upload-intent -> PUT lên S3 -> gọi complete để xác nhận
   async uploadMedia(input: UploadMediaInput): Promise<{ mediaId: string }> {
     if (input.sizeBytes <= 0 || input.sizeBytes !== input.bytes.byteLength) {
       throw new AppFailure('VALIDATION_ERROR', 'Kích thước ảnh không hợp lệ');
@@ -202,6 +204,7 @@ export class MediaBackupService {
     return { mediaId: intent.media_id };
   }
 
+  // Sao lưu các phiên bản ảnh (nén, thumbnail, và ảnh gốc nếu opt-in) chưa upload của giao dịch
   async backupTransactionMedia(
     media: BackupMediaTarget,
     options: BackupMediaOptions,
@@ -282,6 +285,7 @@ export class MediaBackupService {
     }
   }
 
+  // Quét toàn bộ ảnh còn ở trạng thái pending và tải lên đám mây khi đồng bộ chạy
   async flushPendingMedia(options: BackupMediaOptions): Promise<FlushMediaResult> {
     if (!options.mediaBackupEnabled || !this.db || !(await this.auth.isSignedIn())) {
       return { uploadedCount: 0, failedCount: 0, lastError: null };

@@ -8,7 +8,9 @@ import { useAppLockStore } from '@/core/security/appLockStore';
 import { useAppTheme } from '@/core/theme/ThemeProvider';
 import { AppRadius, FontFamily } from '@/core/theme/tokens';
 
+// Màn hình khóa ứng dụng hỗ trợ xác thực sinh trắc học (vân tay/Face ID) và mã PIN dự phòng
 export default function LockScreen() {
+  // Khởi tạo state
   const { colors } = useAppTheme();
   const unlock = useAppLockStore((s) => s.unlock);
   const [pin, setPin] = useState('');
@@ -16,6 +18,7 @@ export default function LockScreen() {
   const [showPinFallback, setShowPinFallback] = useState(false);
   const [biometricAvailable, setBiometricAvailable] = useState(false);
 
+  // Xử lý nghiệp vụ xác thực sinh trắc học khi người dùng yêu cầu hoặc mới mở màn hình
   const tryBiometric = useCallback(async () => {
     const { securityService } = await getAppContainer();
     const avail = await securityService.isBiometricAvailable();
@@ -55,6 +58,8 @@ export default function LockScreen() {
     };
   }, [unlock]);
 
+  // Xử lý sự kiện nhập từng chữ số PIN và đối chiếu hash khi đủ 4 số
+  // Độ dài mã PIN khóa màn hình cố định 4 chữ số
   const handleDigit = async (digit: string) => {
     if (pin.length >= 4) return;
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -82,6 +87,7 @@ export default function LockScreen() {
     }
   };
 
+  // Hiển thị giao diện
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={styles.headerBlock}>

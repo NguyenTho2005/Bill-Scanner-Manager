@@ -14,6 +14,7 @@ import { mapCategoryRow } from '@/features/transaction/data/categoryRepositoryIm
 import type { Category } from '@/features/transaction/domain/entities/types';
 import type { Budget, BudgetPeriod, CategoryBudgetProgress } from '../domain/entities/budget';
 
+// Các ngưỡng cảnh báo ngân sách mặc định: 80%, 100% và 120%
 const DEFAULT_THRESHOLDS = [0.8, 1.0, 1.2] as const;
 
 export function parseAlertThresholds(
@@ -55,6 +56,7 @@ export interface BudgetAlertNotifier {
   showBudgetAlert(params: { id: string; title: string; body: string }): Promise<void>;
 }
 
+// Repository quản lý ngân sách, tính toán tiến độ chi tiêu và kích hoạt cảnh báo 80/100/120%
 export class DrizzleBudgetRepository {
   constructor(
     private readonly db: any,
@@ -81,6 +83,7 @@ export class DrizzleBudgetRepository {
     return this.mapRow(first.budgets, first.categories ? mapCategoryRow(first.categories) : null);
   }
 
+  // Tính tổng đã chi trong tháng và tỷ lệ phần trăm cho từng ngân sách đang hoạt động
   async getBudgetProgressList(month: Date = new Date()): Promise<CategoryBudgetProgress[]> {
     const pStart = startOfMonth(month);
     const pEnd = endOfMonth(month);
@@ -100,6 +103,7 @@ export class DrizzleBudgetRepository {
       });
       const spentScaled = parseScaledAmount(spent);
       const limitScaled = parseScaledAmount(budget.amountLimit);
+      // Công thức tính phần trăm ngân sách đã dùng và số tiền còn lại
       const percent = limitScaled > 0n ? Number((spentScaled * 100n) / limitScaled) : 0;
       const remaining = subtractMoney(budget.amountLimit, spent);
       results.push({
@@ -115,6 +119,7 @@ export class DrizzleBudgetRepository {
     return results;
   }
 
+  // Lưu ngân sách mới hoặc cập nhật hạn mức, sau đó đồng bộ outbox và kiểm tra ngưỡng cảnh báo
   async saveBudget(budget: Budget, enqueueSync = true): Promise<void> {
     const now = new Date();
     const canonicalLimit = normalizeCanonicalDecimal(budget.amountLimit);
@@ -296,12 +301,14 @@ export class DrizzleBudgetRepository {
     }
   }
 
+  // Tính tổng chi tiêu theo danh mục, tách biệt giao dịch cá nhân và giao dịch chia sẻ của nhóm
   private async computeSpentForBudget(params: {
     categoryId: string;
     householdId: string | null;
     periodStart: Date;
     periodEnd: Date;
   }): Promise<string> {
+    // Quy tắc tách biệt quyền riêng tư: ngân sách nhóm chỉ cộng giao dịch isShared=true, ngân sách cá nhân loại trừ giao dịch đã chia sẻ của thành viên khác
     const privacyCondition = params.householdId
       ? and(
           eq(schema.transactions.isShared, true),

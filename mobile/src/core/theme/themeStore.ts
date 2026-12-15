@@ -9,6 +9,7 @@ interface ThemeModeState {
   setMode: (mode: ThemeMode) => void;
 }
 
+// Store lưu tùy chọn giao diện (hệ thống/sáng/tối) bền vững qua preferencesStorage
 export const useThemeModeStore = create<ThemeModeState>()(
   persist(
     (set) => ({

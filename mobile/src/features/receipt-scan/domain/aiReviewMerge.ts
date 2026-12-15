@@ -11,6 +11,7 @@ export interface ProductSnapMergeInput {
   readonly suggestedAmount: number | null | undefined;
 }
 
+// Hợp nhất gợi ý từ AI cho Product Snap, bảo toàn trường do người dùng đã sửa tay
 export function mergeProductSnapAi(input: ProductSnapMergeInput): {
   readonly categoryId: string;
   readonly amount: number;
@@ -42,6 +43,7 @@ export interface ReceiptScanMergeInput {
   readonly extraction: ReceiptExtractionResult;
 }
 
+// Hợp nhất kết quả OCR hóa đơn vào form kiểm tra, không ghi đè dữ liệu người dùng đã sửa
 export function mergeReceiptScanAi(input: ReceiptScanMergeInput): {
   readonly amount: number;
   readonly merchant: string;

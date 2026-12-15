@@ -13,6 +13,7 @@ export interface PriceOcrResult {
   readonly confidentValue: PriceCandidate | null;
 }
 
+// Ngưỡng tin cậy tối thiểu 0.7 để tự động điền giá sản phẩm vào ô số tiền
 export const PRICE_AUTO_FILL_THRESHOLD = 0.7;
 
 const GROUPED_REGEX = /(?:₫|đ)?\s*([0-9]{1,3}(?:[.,][0-9]{3})+)(?:\s*(?:₫|đ|vnd))?/gi;
@@ -26,10 +27,12 @@ function parseNumber(token: string): number | null {
   return Number.isFinite(val) ? val : null;
 }
 
+// Trích xuất và xếp hạng các ứng viên giá tiền VND từ văn bản OCR trên nhãn sản phẩm
 export function extractPriceCandidates(rawText: string): PriceCandidate[] {
   const found: PriceCandidate[] = [];
 
   const add = (value: number, confidence: number) => {
+    // Chỉ giữ các mức giá hợp lệ trong khoảng 100đ đến 100.000.000đ
     if (value < 100 || value > 100_000_000) return;
     const existingIdx = found.findIndex((c) => c.value === value);
     if (existingIdx >= 0) {
@@ -80,6 +83,7 @@ export function extractPriceCandidates(rawText: string): PriceCandidate[] {
   return found;
 }
 
+// Chỉ tự động điền giá khi có duy nhất một ứng viên đạt ngưỡng tin cậy 0.7
 export function buildPriceOcrResult(rawText: string, latencyMs: number): PriceOcrResult {
   const candidates = extractPriceCandidates(rawText);
   const confident = candidates.filter((c) => c.confidence >= PRICE_AUTO_FILL_THRESHOLD);

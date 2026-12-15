@@ -22,9 +22,12 @@ import { normalizeCanonicalDecimal, toIntegerVnd } from '@/core/utils/money';
 import type { Category } from '@/features/transaction/domain/entities/types';
 import { CategoryPicker } from '@/shared/components/CategoryPicker';
 
+// Các mức cộng nhanh hạn mức ngân sách (500k, 1tr, 2tr, 5tr VND)
 const QUICK_ADD = [500_000, 1_000_000, 2_000_000, 5_000_000];
 
+// Màn hình tạo mới hoặc chỉnh sửa hạn mức ngân sách tháng và các ngưỡng cảnh báo 80/100/120%
 export default function CreateEditBudgetScreen() {
+  // Khởi tạo state
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { colors } = useAppTheme();
   const router = useRouter();
@@ -33,11 +36,13 @@ export default function CreateEditBudgetScreen() {
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryId, setCategoryId] = useState('food_drinks');
+  // Giá trị mặc định hạn mức ngân sách khi tạo mới (3.000.000 VND)
   const [limitText, setLimitText] = useState('3000000');
   const [alert80, setAlert80] = useState(true);
   const [alert100, setAlert100] = useState(true);
   const [alert120, setAlert120] = useState(true);
 
+  // Lấy dữ liệu danh mục và thông tin ngân sách hiện có nếu đang ở chế độ sửa
   useEffect(() => {
     void (async () => {
       const c = await getAppContainer();
@@ -57,6 +62,7 @@ export default function CreateEditBudgetScreen() {
     })();
   }, [id]);
 
+  // Xử lý sự kiện kiểm tra hạn mức hợp lệ và lưu ngân sách vào SQLite
   const handleSave = async () => {
     const val = Number.parseInt(limitText.replace(/\D/g, ''), 10);
     if (!Number.isFinite(val) || val <= 0) {
@@ -95,6 +101,7 @@ export default function CreateEditBudgetScreen() {
     );
   }
 
+  // Hiển thị giao diện
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.appBar, { borderBottomColor: colors.line }]}>

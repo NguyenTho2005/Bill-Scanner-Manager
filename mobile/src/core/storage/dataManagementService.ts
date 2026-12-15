@@ -20,9 +20,11 @@ function escapeCsvCell(value: string): string {
   return value;
 }
 
+// Dịch vụ xuất dữ liệu (JSON/CSV), khôi phục bản sao lưu và xóa sạch dữ liệu cục bộ
 export class LocalDataManagementService {
   constructor(private readonly db: any) {}
 
+  // Xuất toàn bộ giao dịch, danh mục, ảnh, ngân sách và quy tắc định kỳ ra JSON
   async exportAsJson(): Promise<string> {
     const categories: CategoryRow[] = await this.db
       .select()
@@ -116,6 +118,7 @@ export class LocalDataManagementService {
     );
   }
 
+  // Xuất danh sách giao dịch hiện có sang định dạng CSV tương thích Excel
   async exportAsCsv(): Promise<string> {
     const categories: CategoryRow[] = await this.db.select().from(schema.categories);
     const catName = new Map(categories.map((c) => [c.id, c.name]));
@@ -167,6 +170,7 @@ export class LocalDataManagementService {
     return importLegacyBackup(this.db, parsed);
   }
 
+  // Xóa toàn bộ bảng dữ liệu người dùng cục bộ trong một transaction
   async deleteAllLocalData(): Promise<void> {
     await this.db.transaction(async (trx: typeof this.db) => {
       await trx.delete(schema.receiptLineItems);

@@ -18,7 +18,9 @@ import { formatMonthYearVi, toDisplayDate } from '@/core/utils/date';
 import { parseScaledAmount, toVnd } from '@/core/utils/money';
 import type { ReportSummary } from '@/features/reports/data/reportRepositoryImpl';
 
+// Màn hình báo cáo thống kê chi tiêu theo tháng, biểu đồ tròn danh mục và xu hướng 6 tháng
 export default function ReportsScreen() {
+  // Khởi tạo state
   const { colors } = useAppTheme();
   const router = useRouter();
   const [selectedMonth, setSelectedMonth] = useState(
@@ -27,6 +29,7 @@ export default function ReportsScreen() {
   const [report, setReport] = useState<ReportSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Lấy dữ liệu thống kê tháng đang chọn từ ReportRepository
   const loadReport = useCallback(async () => {
     setLoading(true);
     const { reportRepo } = await getAppContainer();
@@ -41,6 +44,7 @@ export default function ReportsScreen() {
     }, [loadReport]),
   );
 
+  // Xử lý sự kiện chuyển tháng và chuẩn hóa tỉ lệ biểu đồ cột 6 tháng
   const now = new Date();
   const isCurrentMonth =
     selectedMonth.getFullYear() === now.getFullYear() &&
@@ -50,6 +54,7 @@ export default function ReportsScreen() {
     setSelectedMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() + delta, 1));
   };
 
+  // Mốc trục tung mặc định tối thiểu 1.000.000đ (scale 4) để biểu đồ cột không bị xẹp khi chi ít
   const maxTrendExpense = React.useMemo(() => {
     if (!report) return 1_000_000n;
     let mx = 1_000_000n * 10_000n;
@@ -60,6 +65,7 @@ export default function ReportsScreen() {
     return mx;
   }, [report]);
 
+  // Hiển thị giao diện
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       <View style={[styles.appBar, { borderBottomColor: colors.line }]}>
@@ -208,6 +214,7 @@ export default function ReportsScreen() {
               <Svg width={200} height={200} viewBox="0 0 200 200">
                 <G rotation={-90} origin="100, 100">
                   {(() => {
+                    // Tham số hình học vòng tròn SVG: bán kính 75px, chu vi 2*PI*r, xoay -90 độ bắt đầu từ đỉnh
                     const radius = 75;
                     const circumference = 2 * Math.PI * radius;
                     let cumulativePct = 0;

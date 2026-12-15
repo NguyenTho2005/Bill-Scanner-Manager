@@ -20,6 +20,7 @@ export function mapCategoryRow(row: CategoryRow): Category {
   };
 }
 
+// Repository truy vấn và đồng bộ danh mục chi tiêu trong SQLite
 export class DrizzleCategoryRepository implements CategoryRepository {
   constructor(private readonly db: any) {}
 

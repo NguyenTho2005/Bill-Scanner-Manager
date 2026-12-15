@@ -26,7 +26,9 @@ import { ActionBottomSheet } from '@/shared/components/ActionBottomSheet';
 import { AmountNumpad } from '@/shared/components/AmountNumpad';
 import { CategoryPicker } from '@/shared/components/CategoryPicker';
 
+// Màn hình Chụp sản phẩm: chụp/chọn ảnh món đồ, phân loại bằng Cloud AI (opt-in) và lưu giao dịch
 export default function ProductSnapScreen() {
+  // Khởi tạo state
   const { colors } = useAppTheme();
   const router = useRouter();
 
@@ -52,6 +54,7 @@ export default function ProductSnapScreen() {
   const [modelVersion, setModelVersion] = useState('cloud-vision-v1');
   const [latencyMs, setLatencyMs] = useState(0);
 
+  // Lấy dữ liệu danh mục và kiểm tra trạng thái bật Cloud Vision AI
   useFocusEffect(
     useCallback(() => {
       void (async () => {
@@ -70,6 +73,7 @@ export default function ProductSnapScreen() {
     }, [storedImage]),
   );
 
+  // Xử lý nghiệp vụ: kiểm tra quyền camera/thư viện, nén ảnh cục bộ và gọi Cloud Vision AI
   const pickAndAnalyze = useCallback(
     async (mode: 'camera' | 'gallery') => {
       setShowSourceSheet(false);
@@ -84,6 +88,7 @@ export default function ProductSnapScreen() {
           return;
         }
 
+        // Tham số camera/thư viện: quality nằm trong khoảng từ 0 đến 1 (0.85 cân bằng dung lượng và độ nét)
         const result =
           mode === 'camera'
             ? await ImagePicker.launchCameraAsync({ quality: 0.85, mediaTypes: ['images'] })
@@ -167,7 +172,9 @@ export default function ProductSnapScreen() {
     [amount, amountEdited, categoryEdited, categoryId],
   );
 
+  // Xử lý sự kiện lưu giao dịch kèm ảnh, nhật ký suy luận AI và sao lưu ảnh nền nếu đã bật
   const handleSave = async () => {
+    // Kiểm tra điều kiện số tiền > 0 trước khi cho phép lưu giao dịch
     if (amount <= 0) {
       Alert.alert('Thiếu số tiền', 'Vui lòng nhập số tiền lớn hơn 0.');
       return;
@@ -253,6 +260,7 @@ export default function ProductSnapScreen() {
     }
   };
 
+  // Hiển thị giao diện
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.appBar, { borderBottomColor: colors.line }]}>

@@ -23,11 +23,14 @@ const FREQ_LABEL: Record<string, string> = {
   monthly: 'Hàng tháng',
 };
 
+// Màn hình danh sách quy tắc giao dịch định kỳ (bật/tắt, sửa hoặc xóa lịch tự động)
 export default function RecurringTransactionScreen() {
+  // Khởi tạo state
   const { colors } = useAppTheme();
   const router = useRouter();
   const [rules, setRules] = useState<RecurringRule[]>([]);
 
+  // Lấy dữ liệu danh sách quy tắc định kỳ
   const load = useCallback(async () => {
     const { recurringRepo } = await getAppContainer();
     setRules(await recurringRepo.getAllRules());
@@ -39,6 +42,7 @@ export default function RecurringTransactionScreen() {
     }, [load]),
   );
 
+  // Xử lý sự kiện tạm dừng/kích hoạt lại hoặc xóa quy tắc định kỳ
   const toggleActive = async (rule: RecurringRule) => {
     const { recurringRepo } = await getAppContainer();
     await recurringRepo.saveRule({ ...rule, isActive: !rule.isActive });
@@ -60,6 +64,7 @@ export default function RecurringTransactionScreen() {
     ]);
   };
 
+  // Hiển thị giao diện
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.appBar, { borderBottomColor: colors.line }]}>

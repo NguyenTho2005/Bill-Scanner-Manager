@@ -23,6 +23,7 @@ const DEFAULT_SUGGESTIONS = [
   'Ngân sách còn lại',
 ];
 
+// Bộ xử lý trợ lý chi tiêu cục bộ: phân loại ý định NLU và truy vấn số liệu từ SQLite
 export class AssistantEngine {
   constructor(
     private readonly txRepo: TransactionRepository,
@@ -37,6 +38,7 @@ export class AssistantEngine {
     return new AssistantNlu(categories).parse(input, this.clock());
   }
 
+  // Điều phối ý định người dùng sang bộ xử lý thống kê, ngân sách hoặc tạo nháp giao dịch
   async respondTo(query: AssistantQuery): Promise<AssistantReply> {
     switch (query.intent) {
       case 'greeting':

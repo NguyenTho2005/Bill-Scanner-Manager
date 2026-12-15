@@ -1,5 +1,7 @@
 import { index, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
+// Định nghĩa schema SQLite cục bộ bằng Drizzle ORM phục vụ lưu trữ offline-first
+
 export const categories = sqliteTable('categories', {
   id: text('id').primaryKey(),
   parentId: text('parent_id'),
@@ -164,6 +166,7 @@ export const chatMessages = sqliteTable('chat_messages', {
   createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
 });
 
+// Bảng hàng đợi thao tác cục bộ chờ đẩy lên máy chủ khi bật đồng bộ
 export const syncOutbox = sqliteTable(
   'sync_outbox',
   {
@@ -181,6 +184,7 @@ export const syncOutbox = sqliteTable(
   (table) => [index('idx_outbox_created').on(table.createdAt)],
 );
 
+// Bảng lưu cấu hình cục bộ và con trỏ đồng bộ server_cursor
 export const syncMetadata = sqliteTable('sync_metadata', {
   key: text('key').primaryKey(),
   value: text('value').notNull().default(''),

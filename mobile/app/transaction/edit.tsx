@@ -40,7 +40,9 @@ const PAYMENT_OPTIONS: { value: PaymentMethod; label: string }[] = [
   { value: 'other', label: 'Khác' },
 ];
 
+// Màn hình thêm hoặc sửa giao dịch thủ công kèm kiểm tra trùng lặp và chia sẻ hộ gia đình
 export default function CreateEditTransactionScreen() {
+  // Khởi tạo state
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { colors } = useAppTheme();
   const router = useRouter();
@@ -63,6 +65,7 @@ export default function CreateEditTransactionScreen() {
   const [existingTx, setExistingTx] = useState<Transaction | null>(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
 
+  // Lấy dữ liệu danh mục, nhóm hộ gia đình và giao dịch cần sửa (nếu có id)
   useEffect(() => {
     void (async () => {
       const c = await getAppContainer();
@@ -108,6 +111,7 @@ export default function CreateEditTransactionScreen() {
     }
   };
 
+  // Xử lý sự kiện lưu giao dịch và kiểm tra cảnh báo giao dịch trùng trong 24h khi tạo mới
   const handleSave = async () => {
     if (amount <= 0) {
       Alert.alert('Thiếu số tiền', 'Vui lòng nhập số tiền lớn hơn 0.');
@@ -135,6 +139,7 @@ export default function CreateEditTransactionScreen() {
       householdId: isShared ? householdId : null,
     };
 
+    // Chỉ kiểm tra trùng lặp trong biên ±24 giờ (86.400.000 ms) khi tạo giao dịch mới
     if (!isEditing) {
       const { transactionRepo } = await getAppContainer();
       const recent = await transactionRepo.getTransactions({
@@ -166,6 +171,7 @@ export default function CreateEditTransactionScreen() {
     );
   }
 
+  // Hiển thị giao diện
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.appBar, { borderBottomColor: colors.line }]}>
@@ -251,6 +257,7 @@ export default function CreateEditTransactionScreen() {
             </Text>
           </Pressable>
 
+          {/* Bộ chọn ngày hiển thị dạng spinner trên iOS và hộp thoại mặc định trên Android */}
           {showDatePicker ? (
             <DateTimePicker
               value={occurredAt}

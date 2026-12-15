@@ -35,6 +35,7 @@ function mapRuleRow(row: RecurringRuleRow): RecurringRule {
   };
 }
 
+// Repository lưu trữ các quy tắc giao dịch định kỳ trong SQLite
 export class DrizzleRecurringRepository implements RecurringTransactionRepository {
   constructor(private readonly db: any) {}
 
@@ -123,8 +124,10 @@ export interface RecurringNotifier {
   }): Promise<void>;
 }
 
+// Chặn tối đa 500 kỳ lặp cho mỗi quy tắc trong một lần chạy để tránh vòng lặp vô hạn
 const MAX_OCCURRENCES_PER_RULE = 500;
 
+// Bộ thực thi quy tắc định kỳ idempotent: tự sinh giao dịch đến hạn khi mở app
 export class RecurringTransactionExecutor {
   private runningPromise: Promise<number> | null = null;
 

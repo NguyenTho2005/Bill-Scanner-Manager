@@ -28,7 +28,9 @@ import {
 import { ActionBottomSheet } from '@/shared/components/ActionBottomSheet';
 import { CategoryIcon } from '@/shared/components/CategoryIcon';
 
+// Màn hình danh sách và lưới ảnh giao dịch chính kèm tìm kiếm, lọc và trợ lý nổi
 export default function VisualFeedScreen() {
+  // Khởi tạo state
   const { colors } = useAppTheme();
   const router = useRouter();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -41,6 +43,7 @@ export default function VisualFeedScreen() {
   const [showAddSheet, setShowAddSheet] = useState(false);
   const [showAssistant, setShowAssistant] = useState(false);
 
+  // Lấy dữ liệu: nạp danh mục, phân tích truy vấn tìm kiếm tiếng Việt và lọc hóa đơn từ SQLite
   const loadData = useCallback(async () => {
     const container = await getAppContainer();
     const cats = await container.categoryRepo.getAllCategories();
@@ -71,6 +74,7 @@ export default function VisualFeedScreen() {
     }, [loadData]),
   );
 
+  // Xử lý nghiệp vụ: tính tổng chi, tổng thu, số dư tháng và gom nhóm giao dịch theo ngày
   // Monthly stats header
   const now = new Date();
   let monthExpense = 0n;
@@ -105,6 +109,7 @@ export default function VisualFeedScreen() {
     return [...map.entries()];
   }, [transactions]);
 
+  // Hiển thị giao diện
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       <View style={[styles.appBar, { borderBottomColor: colors.line }]}>
@@ -654,6 +659,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     gap: 12,
   },
+  // Tỉ lệ khung thẻ ảnh (aspectRatio 0.85, rộng 48% tạo lưới 2 cột)
   gridCard: {
     width: '48%',
     aspectRatio: 0.85,

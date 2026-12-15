@@ -16,6 +16,7 @@ import { getAppContainer } from '@/core/di/container';
 import { useAppLockStore } from '@/core/security/appLockStore';
 import { ThemeProvider, useAppTheme } from '@/core/theme/ThemeProvider';
 
+// Điều hướng gốc: kiểm tra khóa bảo mật, thực thi lịch định kỳ và đồng bộ trạng thái AppState
 function RootNavigator() {
   const { isDark, colors } = useAppTheme();
   const router = useRouter();
@@ -23,6 +24,7 @@ function RootNavigator() {
   const { isUnlocked, initialized, setInitialized, lock } = useAppLockStore();
   const [ready, setReady] = useState(false);
 
+  // Khởi tạo ứng dụng: kiểm tra trạng thái khóa, chạy quy tắc định kỳ và cảnh báo ngân sách
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -49,6 +51,7 @@ function RootNavigator() {
     };
   }, [setInitialized]);
 
+  // Xử lý vòng đời ứng dụng: tự khóa khi vào nền và chạy quy tắc định kỳ khi quay lại
   useEffect(() => {
     const sub = AppState.addEventListener('change', async (nextState: AppStateStatus) => {
       if (nextState === 'background' || nextState === 'inactive') {
@@ -66,6 +69,7 @@ function RootNavigator() {
     return () => sub.remove();
   }, [lock]);
 
+  // Điều hướng giữa màn hình khóa và luồng chính dựa trên trạng thái mở khóa
   useEffect(() => {
     if (!ready || !initialized) return;
     const inLock = segments[0] === 'lock';
@@ -118,6 +122,7 @@ function RootNavigator() {
   );
 }
 
+// Component gốc nạp font chữ Inter và bọc SafeAreaProvider / ThemeProvider
 export default function RootLayout() {
   useFonts({
     Inter_400Regular,

@@ -8,7 +8,9 @@ import { useAppLockStore } from '@/core/security/appLockStore';
 import { useAppTheme } from '@/core/theme/ThemeProvider';
 import { AppRadius, FontFamily } from '@/core/theme/tokens';
 
+// Màn hình thiết lập mới hoặc đổi mã PIN 4 chữ số (nhập 2 lần để xác nhận)
 export default function SetupPinScreen() {
+  // Khởi tạo state
   const { colors } = useAppTheme();
   const router = useRouter();
   const setLockEnabled = useAppLockStore((s) => s.setLockEnabled);
@@ -17,6 +19,7 @@ export default function SetupPinScreen() {
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);
 
+  // Xử lý sự kiện nhập mã PIN qua 2 bước (nhập mới và xác nhận lại) rồi lưu vào SecureStore
   const handleDigit = async (digit: string) => {
     if (pin.length >= 4) return;
     const next = pin + digit;
@@ -46,6 +49,7 @@ export default function SetupPinScreen() {
     }
   };
 
+  // Hiển thị giao diện
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.appBar, { borderBottomColor: colors.line }]}>

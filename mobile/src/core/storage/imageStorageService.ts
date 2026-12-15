@@ -14,6 +14,7 @@ export interface StoredImageResult {
   readonly fileSizeBytes: number;
 }
 
+// Dịch vụ xử lý ảnh cục bộ: nén ảnh <= 2048px, tạo thumbnail 200x200 và tính SHA-256
 export class LocalImageStorageService {
   private getImagesDir(): string {
     const base = FileSystem.documentDirectory ?? FileSystem.cacheDirectory ?? '';
@@ -29,6 +30,8 @@ export class LocalImageStorageService {
     return dir;
   }
 
+  // Tiền xử lý ảnh mới chụp/chọn từ thư viện và lưu vào thư mục tài liệu của ứng dụng
+// Mặc định giữ ảnh tối đa 2048px, nén JPEG quality 0.8 (0..1) và tạo thumbnail 200x200 (0.75)
   async processAndStoreImage(params: {
     readonly sourceUri: string;
     readonly filePrefix: 'product' | 'receipt';
@@ -83,6 +86,7 @@ export class LocalImageStorageService {
     };
   }
 
+  // Thống kê số lượng và tổng dung lượng ảnh đang lưu trên thiết bị
   async getStorageStats(): Promise<{ imagesCount: number; imagesSizeBytes: number }> {
     // expo-file-system is not available on web; report an empty cache there.
     if (Platform.OS === 'web') {

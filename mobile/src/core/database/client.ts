@@ -21,6 +21,7 @@ let initPromise: Promise<AppDb> | null = null;
  * background when the module is imported, so retry briefly until it is ready.
  * Native platforms open synchronously as before.
  */
+// Thời gian chờ tối đa trên Web (~15 giây = 300 * 50ms) để SQLite WASM worker tải xong
 async function openExpoDatabase(): Promise<ReturnType<typeof SQLite.openDatabaseSync>> {
   const openOptions = { enableChangeListener: false } as const;
 
@@ -45,6 +46,7 @@ async function openExpoDatabase(): Promise<ReturnType<typeof SQLite.openDatabase
   throw new Error('SQLite web worker failed to load');
 }
 
+// Kết nối cơ sở dữ liệu SQLite cục bộ, chạy migration Drizzle và nạp danh mục mặc định
 export async function getDatabase(): Promise<AppDb> {
   if (dbInstance) {
     return dbInstance;

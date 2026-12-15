@@ -84,6 +84,7 @@ function parseDateMatch(match: RegExpExecArray): Date | null {
   return null;
 }
 
+// Phân tích một dòng sản phẩm trên hóa đơn thành tên món, số lượng, đơn giá và thành tiền
 function parseLineItemLine(line: string): ParsedLineItem | null {
   const normalized = stripDiacritics(line).toLowerCase();
   if (LINE_ITEM_SKIP_KEYWORDS.test(normalized)) return null;
@@ -146,6 +147,7 @@ function parseLineItemLine(line: string): ParsedLineItem | null {
   };
 }
 
+// Trích xuất dữ liệu từ văn bản OCR hóa đơn tiếng Việt (cửa hàng, tổng tiền, ngày, món hàng)
 export function parseVietnameseReceipt(
   rawText: string,
   now: Date = new Date(),
@@ -163,6 +165,7 @@ export function parseVietnameseReceipt(
   let totalConfidence: number | null = null;
   let paymentMethod: PaymentMethod | null = null;
 
+  // Chỉ quét tên cửa hàng trong 6 dòng đầu của hóa đơn để tránh nhầm với nội dung bên dưới
   // 1. Merchant detection
   for (const line of lines.slice(0, 6)) {
     const normLine = stripDiacritics(line).toLowerCase();
@@ -209,6 +212,7 @@ export function parseVietnameseReceipt(
     }
   }
 
+  // Nếu không khớp từ khóa tổng tiền, lấy số tiền lớn nhất trong 8 dòng cuối với độ tin cậy thấp (0.6)
   if (totalNum === null) {
     let maxFound = 0;
     const tail = [...lines].reverse().slice(0, 8);
@@ -268,6 +272,7 @@ export function parseVietnameseReceipt(
     }
   }
 
+  // Yêu cầu người dùng kiểm tra lại nếu thiếu tổng tiền hoặc tổng tiền có độ tin cậy < 0.7
   const hasConfidentTotal = totalNum !== null && (totalConfidence ?? 0) >= 0.7;
   const requiresReview = !hasConfidentTotal;
   const overallConfidence = totalNum !== null ? (totalConfidence ?? 0.5) : 0.2;

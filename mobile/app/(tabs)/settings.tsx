@@ -45,7 +45,9 @@ const THEME_OPTIONS: readonly {
   { key: 'dark', label: 'Tối', icon: 'dark-mode' },
 ];
 
+// Màn hình cài đặt: giao diện, trợ lý AI, khóa PIN/sinh trắc, xuất/nhập dữ liệu và đồng bộ đám mây
 export default function SettingsScreen() {
+  // Khởi tạo state
   const { colors, mode, setMode } = useAppTheme();
   const router = useRouter();
   const setLockEnabledStore = useAppLockStore((s) => s.setLockEnabled);
@@ -71,6 +73,7 @@ export default function SettingsScreen() {
   const [importJsonText, setImportJsonText] = useState('');
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
 
+  // Lấy dữ liệu trạng thái khóa, tùy chọn đồng bộ, phiên đăng nhập và dung lượng ảnh
   const loadState = useCallback(async () => {
     const c = await getAppContainer();
     setLockEnabled(await c.securityService.isLockEnabled());
@@ -86,6 +89,7 @@ export default function SettingsScreen() {
     }, [loadState]),
   );
 
+  // Xử lý sự kiện bật/tắt khóa ứng dụng và cấu hình đồng bộ, Cloud AI
   const handleToggleLock = async (val: boolean) => {
     const c = await getAppContainer();
     if (val && !(await c.securityService.isPinSet())) {
@@ -118,6 +122,7 @@ export default function SettingsScreen() {
     );
   };
 
+  // Xử lý nghiệp vụ đăng nhập phiên phát triển và đồng bộ dữ liệu thủ công
   const handleDevSignIn = async () => {
     const c = await getAppContainer();
     if (!c.config.apiBaseUrl || !c.config.isDevAuthAllowed) {
@@ -163,6 +168,7 @@ export default function SettingsScreen() {
     }
   };
 
+  // Xử lý nghiệp vụ xuất CSV/JSON, khôi phục bản sao lưu và xóa toàn bộ dữ liệu cục bộ
   const handleExport = async (kind: 'csv' | 'json') => {
     try {
       const c = await getAppContainer();
@@ -176,6 +182,7 @@ export default function SettingsScreen() {
         const targetUri = `${baseDir}${filename}`;
         await FileSystem.writeAsStringAsync(targetUri, content);
       }
+      // Giới hạn nội dung chia sẻ tối đa 4000 ký tự trên hộp thoại Share hệ thống
       await Share.share({ title: filename, message: content.slice(0, 4000) });
     } catch (err) {
       Alert.alert('Lỗi xuất dữ liệu', err instanceof Error ? err.message : 'Không thể xuất tệp');
@@ -217,6 +224,7 @@ export default function SettingsScreen() {
     );
   };
 
+  // Hiển thị giao diện
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       <View style={[styles.appBar, { borderBottomColor: colors.line }]}>

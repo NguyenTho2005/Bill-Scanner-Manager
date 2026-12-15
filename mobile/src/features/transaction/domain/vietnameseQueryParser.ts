@@ -93,6 +93,7 @@ function parseTimeRange(normalized: string, now: Date): { start: Date; end: Date
   return null;
 }
 
+// Phân tích cụm từ tiền tệ tiếng Việt ("45k", "1.5tr", "50 nghìn") sang chuỗi thập phân chuẩn
 export function parseVietnameseAmountPhrase(phrase: string): DecimalString | null {
   const numMatch = /(\d+(?:[.,]\d+)*)/.exec(phrase);
   if (!numMatch) return null;
@@ -134,6 +135,7 @@ function isMaxComparator(comparator: string): boolean {
   return c === 'duoi' || c === 'it hon' || c === 'nho hon' || c === 'toi da';
 }
 
+// Phân tích truy vấn tìm kiếm tự nhiên tiếng Việt thành bộ lọc thời gian, khoảng tiền và từ khóa
 export function parseVietnameseTransactionQuery(
   query: string,
   now: Date = new Date(),
@@ -156,6 +158,7 @@ export function parseVietnameseTransactionQuery(
     }
     if (isMaxComparator(comparator)) {
       maxAmount = val;
+    // Với từ khóa "khoảng X", tạo biên tìm kiếm ±10% (từ 0.9X đến 1.1X)
     } else if (comparator.trim() === 'khoang') {
       const scaled = parseScaledAmount(val);
       minAmount = formatCanonicalDecimal((scaled * 9n) / 10n);

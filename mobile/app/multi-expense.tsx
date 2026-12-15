@@ -37,7 +37,9 @@ const QUICK_EXAMPLES = [
   'GD: -89,000 VND tai TCB luc 02/12/2026 ND: HIGHLANDS COFFEE',
 ];
 
+// Màn hình Nhập nhanh đa giao dịch: tách câu tiếng Việt hoặc tin nhắn ngân hàng offline
 export default function MultiExpenseScreen() {
+  // Khởi tạo state
   const { colors } = useAppTheme();
   const router = useRouter();
 
@@ -47,6 +49,7 @@ export default function MultiExpenseScreen() {
   const [unrecognized, setUnrecognized] = useState<readonly string[]>([]);
   const [saving, setSaving] = useState(false);
 
+  // Lấy dữ liệu danh mục chi tiêu để gán cho các bản nháp
   useEffect(() => {
     void (async () => {
       try {
@@ -58,6 +61,7 @@ export default function MultiExpenseScreen() {
     })();
   }, []);
 
+  // Xử lý nghiệp vụ: tách câu đầu vào thành nhiều giao dịch nháp mỗi khi nội dung thay đổi
   const handleInputChange = (nextText: string) => {
     setRawText(nextText);
     const parsed = parseMultiExpenseInput(nextText);
@@ -93,6 +97,7 @@ export default function MultiExpenseScreen() {
     );
   };
 
+  // Xử lý sự kiện lưu hàng loạt các giao dịch nháp đã chọn vào SQLite trong một transaction
   const handleSaveAll = async () => {
     if (selectedDrafts.length === 0) {
       Alert.alert('Chưa có giao dịch', 'Nhập câu chi tiêu hoặc chọn ít nhất 1 khoản hợp lệ.');
@@ -136,6 +141,7 @@ export default function MultiExpenseScreen() {
     }
   };
 
+  // Hiển thị giao diện
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <View style={[styles.appBar, { borderBottomColor: colors.line }]}>

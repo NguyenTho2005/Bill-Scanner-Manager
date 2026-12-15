@@ -4,6 +4,7 @@
  * Avoids IEEE-754 floating-point drift for financial totals and sync payloads.
  */
 
+// Hệ số nhân 10^4 (SCALE = 4) giúp tính toán số tiền chính xác bằng BigInt thay vì số thực
 const SCALE = 4;
 const FACTOR = 10_000n;
 
@@ -99,6 +100,7 @@ export function toIntegerVnd(input: string | number | bigint): number {
  * Formats VND exactly as Flutter's CurrencyFormatX.toVnd():
  * e.g. 1234500 -> "1.234.500đ", -50000 -> "-50.000đ".
  */
+// Nhóm hàng nghìn bằng dấu chấm theo chuẩn hiển thị tiền Việt Nam (VD: 1.234.500đ)
 export function toVnd(input: string | number | bigint): string {
   const intVal = typeof input === 'number' ? Math.round(input) : toIntegerVnd(input);
   const negative = intVal < 0;

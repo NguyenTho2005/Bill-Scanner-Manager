@@ -58,6 +58,7 @@ const KEYS = {
   autoLockSeconds: 'bt.security.auto_lock_seconds',
 } as const;
 
+// Cấu hình tự động khóa mặc định sau 60 giây và 5000 vòng KDF bảo vệ mã PIN
 const DEFAULT_AUTO_LOCK_SECONDS = 60;
 const KDF_ROUNDS = 5000;
 
@@ -67,6 +68,7 @@ export type BiometricAuthResult =
   | { readonly status: 'unavailable'; readonly message: string }
   | { readonly status: 'failed'; readonly message: string };
 
+// So sánh chuỗi theo thời gian hằng để hạn chế tấn công dò tìm mã PIN
 function constantTimeEquals(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;
@@ -76,6 +78,7 @@ function constantTimeEquals(a: string, b: string): boolean {
   return diff === 0;
 }
 
+// Băm mã PIN lặp 5000 vòng SHA-256 kèm salt ngẫu nhiên trước khi lưu vào SecureStore
 export async function derivePinHash(
   pin: string,
   saltHex: string,
@@ -89,6 +92,7 @@ export async function derivePinHash(
   return `v2$${saltHex}$${acc}`;
 }
 
+// Quản lý khóa ứng dụng cục bộ bằng mã PIN và xác thực sinh trắc học
 export class LocalSecurityService {
   constructor(
     private readonly store: SecureKeyValueStore = expoSecureKeyValueStore,
@@ -124,7 +128,9 @@ export class LocalSecurityService {
     await this.store.setItem(KEYS.isLockEnabled, String(enabled));
   }
 
+  // Thiết lập mã PIN 4-6 chữ số mới và lưu hash an toàn
   async setPin(pin: string): Promise<void> {
+    // Kiểm tra định dạng mã PIN chỉ cho phép từ 4 đến 6 chữ số
     if (!/^\d{4,6}$/.test(pin)) {
       throw new Error('Mã PIN phải gồm 4-6 chữ số');
     }
@@ -134,6 +140,7 @@ export class LocalSecurityService {
     await this.store.setItem(KEYS.isPinSet, 'true');
   }
 
+  // Kiểm tra mã PIN người dùng nhập với hash đã lưu
   async verifyPin(pin: string): Promise<boolean> {
     const stored = await this.store.getItem(KEYS.pinHash);
     if (!stored) return false;
@@ -159,6 +166,7 @@ export class LocalSecurityService {
     await this.store.setItem(KEYS.autoLockSeconds, String(Math.max(0, seconds)));
   }
 
+  // Kích hoạt hộp thoại xác thực vân tay / Face ID của thiết bị
   async authenticateWithBiometric(
     reason = 'Xác thực để mở BillTracker',
   ): Promise<BiometricAuthResult> {

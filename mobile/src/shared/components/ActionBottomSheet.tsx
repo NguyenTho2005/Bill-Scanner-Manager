@@ -14,6 +14,7 @@ interface SheetOption {
   readonly onPress: () => void;
 }
 
+// Bottom sheet chọn phương thức thêm giao dịch (VietQR, đa giao dịch, chụp ảnh, quét hóa đơn, thủ công)
 export function ActionBottomSheet({
   visible,
   title,

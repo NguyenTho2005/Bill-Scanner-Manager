@@ -30,7 +30,9 @@ import {
 import { AmountNumpad } from '@/shared/components/AmountNumpad';
 import { CategoryPicker } from '@/shared/components/CategoryPicker';
 
+// Màn hình Quét VietQR / QR hóa đơn chạy hoàn toàn offline bằng camera thiết bị
 export default function QrScanScreen() {
+  // Khởi tạo state và quyền truy cập camera
   const { colors } = useAppTheme();
   const router = useRouter();
   const [permission, requestPermission] = useCameraPermissions();
@@ -51,6 +53,7 @@ export default function QrScanScreen() {
 
   const scanLockRef = useRef(false);
 
+  // Lấy dữ liệu danh mục chi tiêu
   useEffect(() => {
     void (async () => {
       try {
@@ -62,6 +65,7 @@ export default function QrScanScreen() {
     })();
   }, []);
 
+  // Xử lý nghiệp vụ: giải mã payload VietQR/EMVCo/JSON và điền sẵn số tiền, cửa hàng, danh mục
   const applyScannedData = (raw: string) => {
     try {
       const result = parseVietQrPayload(raw);
@@ -79,6 +83,7 @@ export default function QrScanScreen() {
           ? err.message
           : 'Không đọc được dữ liệu thanh toán từ mã QR này.';
       setScanError(message);
+      // Thời gian chờ 1500ms trước khi mở khóa quét lại để tránh đọc liên tục cùng một mã QR lỗi
       setTimeout(() => {
         scanLockRef.current = false;
       }, 1500);
@@ -102,6 +107,7 @@ export default function QrScanScreen() {
     setNote('');
   };
 
+  // Xử lý sự kiện lưu giao dịch sau khi người dùng xác nhận thông tin từ mã QR
   const handleSave = async () => {
     if (amount <= 0) {
       Alert.alert('Thiếu số tiền', 'Mã QR này chưa có số tiền. Vui lòng nhập số tiền > 0.');
@@ -138,6 +144,7 @@ export default function QrScanScreen() {
     }
   };
 
+  // Hiển thị giao diện: chia 2 trạng thái màn hình xác nhận sau quét và màn hình camera quét QR
   if (parsedQr) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
@@ -233,6 +240,7 @@ export default function QrScanScreen() {
           <Pressable onPress={() => setShowPasteModal(true)} style={styles.camIconBtn}>
             <MaterialIcons name="content-paste" size={20} color="#FFFFFF" />
           </Pressable>
+          {/* Nút bật/tắt đèn flash chỉ hiển thị trên thiết bị di động (ẩn trên nền tảng Web) */}
           {Platform.OS !== 'web' ? (
             <Pressable onPress={() => setTorchOn((t) => !t)} style={styles.camIconBtn}>
               <MaterialIcons

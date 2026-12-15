@@ -4,6 +4,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useAppTheme } from '@/core/theme/ThemeProvider';
 import { FontFamily } from '@/core/theme/tokens';
 
+// Thanh điều hướng 4 tab chính: Giao dịch, Ngân sách, Báo cáo và Cài đặt
 export default function TabsLayout() {
   const { colors } = useAppTheme();
 

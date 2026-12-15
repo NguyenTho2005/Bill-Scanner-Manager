@@ -17,6 +17,7 @@ const ThemeContext = createContext<AppThemeValue>({
   setMode: () => {},
 });
 
+// Provider cung cấp bảng màu sáng/tối và chế độ giao diện cho toàn bộ cây component
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const systemScheme = useColorScheme();
   const mode = useThemeModeStore((s) => s.mode);

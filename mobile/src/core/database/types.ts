@@ -1,3 +1,4 @@
+// Kiểu dữ liệu suy diễn từ schema Drizzle cho thao tác đọc/ghi SQLite
 import type * as schema from './schema';
 
 export type CategoryRow = typeof schema.categories.$inferSelect;

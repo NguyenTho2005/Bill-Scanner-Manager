@@ -1,6 +1,7 @@
 import * as schema from './schema';
 import type { NewCategoryRow } from './types';
 
+// Nạp 10 danh mục chi tiêu mặc định của hệ thống một cách idempotent khi khởi tạo DB
 export async function seedDefaultCategories(db: {
   insert: (table: any) => { values: (v: NewCategoryRow[]) => { onConflictDoNothing: () => Promise<unknown> } };
 }): Promise<void> {

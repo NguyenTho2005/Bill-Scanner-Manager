@@ -59,6 +59,8 @@ const KEYWORD_GROUPS: readonly { categoryId: string; keywords: readonly string[]
   { categoryId: 'bills', keywords: BILLS_KEYWORDS },
 ];
 
+// Ánh xạ nhãn phân loại ảnh tiếng Anh sang mã danh mục chi tiêu hệ thống
+// Chỉ gợi ý danh mục khi nhãn AI đạt độ tin cậy tối thiểu minConfidence (mặc định 0.65)
 export function mapLabelsToCategory(
   labelConfidences: Record<string, number>,
   minConfidence = 0.65,

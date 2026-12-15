@@ -16,6 +16,7 @@ const INCOME_HINTS = [
   'nhan duoc', 'nhan tien', 'luong', 'thu nhap', 'duoc tra', 'hoan tien', 'ban duoc', 'thuong',
 ];
 
+// Chuyển câu nhập tự nhiên (VD: "cà phê 45k hôm qua") thành bản nháp giao dịch để xác nhận
 export class ChatExpenseDraftParser {
   constructor(private readonly categories: readonly Category[]) {}
 

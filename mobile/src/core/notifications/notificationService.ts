@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import type { BudgetAlertNotifier } from '@/features/budget/data/budgetRepositoryImpl';
 import type { RecurringNotifier } from '@/features/transaction/data/recurringRepositoryImpl';
 
+// Dịch vụ gửi thông báo cục bộ khi vượt ngưỡng ngân sách hoặc phát sinh giao dịch định kỳ
 export class ExpoNotificationService implements BudgetAlertNotifier, RecurringNotifier {
   private permissionRequested = false;
 
