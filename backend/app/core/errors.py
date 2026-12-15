@@ -5,6 +5,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 
+# Mã lỗi chuẩn hóa trả về cho client trong toàn bộ API
 class ErrorCode(str, Enum):
     SYNC_CONFLICT = "sync_conflict"
     NOT_FOUND = "not_found"
@@ -23,6 +24,7 @@ class ErrorCode(str, Enum):
     INTERNAL_ERROR = "internal_error"
 
 
+# Ngoại lệ nghiệp vụ gốc giúp ánh xạ thành HTTP status và thông điệp có cấu trúc
 class AppError(Exception):
     def __init__(
         self,
@@ -103,6 +105,7 @@ class MediaValidationError(AppError):
         super().__init__(ErrorCode.MEDIA_INVALID, message, 422, retryable=False)
 
 
+# Chuyển đổi AppError thành JSON response thống nhất kèm requestId
 async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
     request_id = getattr(request.state, "request_id", "unknown")
     return JSONResponse(

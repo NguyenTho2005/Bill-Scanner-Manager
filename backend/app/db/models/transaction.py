@@ -7,6 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base
 
 
+# Giao dịch thu chi được đồng bộ từ thiết bị và hỗ trợ chia sẻ theo hộ gia đình
 class Transaction(Base):
     __tablename__ = "transactions"
     id: Mapped[str] = mapped_column(String, primary_key=True)

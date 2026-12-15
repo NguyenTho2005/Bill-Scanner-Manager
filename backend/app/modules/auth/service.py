@@ -21,13 +21,16 @@ from app.modules.auth.schemas import (
 logger = get_logger(__name__)
 
 
+# Nghiệp vụ xác thực người dùng, quản lý thiết bị và xoay vòng refresh token
 class AuthService:
+    # Đăng nhập: xác minh id_token từ OIDC provider, tạo user/device mới nếu chưa có
     async def exchange_token(
         self, db: AsyncSession, request: AuthExchangeRequest
     ) -> AuthExchangeResponse:
         verifier = get_verifier(request.provider)
         claims = await verifier.verify(request.id_token)
 
+        # Tìm danh tính OIDC hiện có; nếu chưa có thì khởi tạo người dùng mới
         result = await db.execute(
             select(AuthIdentity).where(
                 AuthIdentity.provider == claims.provider,
@@ -58,6 +61,7 @@ class AuthService:
                 raise UnauthorizedError("User account deleted")
             user = found_user
 
+        # Đăng ký bản ghi thiết bị mới và cấp phát cặp refresh/access token ban đầu
         device = Device(
             id=generate_ulid(),
             user_id=user.id,
@@ -95,6 +99,7 @@ class AuthService:
             user_id=user_id,
         )
 
+    # Làm mới phiên đăng nhập và phát hiện tái sử dụng refresh token
     async def refresh_tokens(self, db: AsyncSession, request: RefreshRequest) -> RefreshResponse:
         rt_hash = hash_token(request.refresh_token)
 
@@ -106,6 +111,7 @@ class AuthService:
         if not rt_record:
             raise UnauthorizedError("Invalid refresh token")
 
+        # Nếu token đã dùng lại, thu hồi toàn bộ chuỗi family để chặn chiếm phiên
         if rt_record.used:
             # Token reuse detected! Revoke entire family
             family_tokens = await db.execute(
@@ -124,6 +130,7 @@ class AuthService:
         if rt_record.device_id != request.device_id:
             raise UnauthorizedError("Invalid device")
 
+        # Đánh dấu token cũ đã dùng và phát hành refresh token mới cùng family
         rt_record.used = True
 
         device_res = await db.execute(select(Device).where(Device.id == rt_record.device_id))
@@ -157,6 +164,7 @@ class AuthService:
             expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         )
 
+    # Thu hồi thiết bị và toàn bộ refresh token gắn với thiết bị đó
     async def revoke_device(self, db: AsyncSession, device_id: str, current_user_id: str) -> None:
         result = await db.execute(select(Device).where(Device.id == device_id))
         device = result.scalar_one_or_none()
@@ -202,6 +210,7 @@ class AuthService:
             is_current=False,
         )
 
+    # Lấy danh sách thiết bị chưa bị thu hồi và đánh dấu thiết bị hiện tại
     async def list_devices(
         self, db: AsyncSession, user_id: str, current_device_id: str
     ) -> list[DeviceResponse]:

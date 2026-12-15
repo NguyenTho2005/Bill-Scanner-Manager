@@ -52,6 +52,7 @@ async def _user_household_ids(db: AsyncSession, user_id: str) -> list[str]:
     return list(result.scalars().all())
 
 
+# Dịch vụ đồng bộ dữ liệu hai chiều (push, pull, bootstrap) dựa trên ChangeLog
 class SyncService:
     async def purge_expired_idempotency(
         self, db: AsyncSession, *, now: datetime | None = None
@@ -61,6 +62,7 @@ class SyncService:
         res = await db.execute(delete(SyncIdempotency).where(SyncIdempotency.expires_at < cutoff))
         return int(getattr(res, "rowcount", 0) or 0)
 
+    # Đẩy lô thay đổi từ client lên server theo từng operation và đảm bảo idempotent
     async def push(
         self,
         db: AsyncSession,
@@ -93,6 +95,7 @@ class SyncService:
             result = await db.execute(stmt)
             idemp = result.scalar_one_or_none()
 
+            # Kiểm tra operation_id đã xử lý trước đó để trả kết quả cũ nếu chưa hết TTL
             if idemp:
                 expires_at = idemp.expires_at
                 if expires_at.tzinfo is None:
@@ -107,6 +110,7 @@ class SyncService:
                 await db.delete(idemp)
                 await db.flush()
 
+            # Kiểm tra xung đột phiên bản hoặc tombstone trong savepoint riêng từng operation
             async with db.begin_nested():
                 conflict_res = await check_and_resolve(db, op, user_id)
 
@@ -158,6 +162,7 @@ class SyncService:
                             db, op.entity_type, op.entity_id, user_id, new_revision
                         )
 
+                    # Ghi nhận thao tác hợp lệ vào bảng ChangeLog với số sequence tăng dần
                     cl = ChangeLog(
                         user_id=user_id,
                         household_id=changelog_hh_id,
@@ -213,6 +218,7 @@ class SyncService:
             acknowledged=acknowledged, conflicts=conflicts, server_cursor=f"seq_{max_seq:018d}"
         )
 
+    # Kéo các thay đổi sau cursor từ ChangeLog bao gồm cả dữ liệu chia sẻ hộ gia đình
     async def pull(
         self,
         db: AsyncSession,
@@ -306,6 +312,7 @@ class SyncService:
 
         return PullResponse(changes=changes, next_cursor=next_cursor, has_more=has_more)
 
+    # Tải snapshot ban đầu phân trang qua mọi bảng dữ liệu cho thiết bị chưa có cursor
     async def bootstrap(
         self,
         db: AsyncSession,

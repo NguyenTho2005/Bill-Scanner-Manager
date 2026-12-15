@@ -6,6 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base
 
 
+# Danh mục chi tiêu hệ thống hoặc tùy chỉnh của người dùng
 class Category(Base):
     __tablename__ = "categories"
     id: Mapped[str] = mapped_column(String, primary_key=True)

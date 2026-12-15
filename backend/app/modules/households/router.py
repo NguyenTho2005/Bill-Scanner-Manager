@@ -21,6 +21,7 @@ budgets_router = APIRouter(prefix="/budgets", tags=["budgets"])
 household_service = HouseholdService()
 
 
+# Quản lý nhóm hộ gia đình: tạo nhóm, liệt kê nhóm và tham gia qua mã mời
 @router.post("", response_model=HouseholdResponse, status_code=201)
 async def create_household(
     body: CreateHouseholdRequest,
@@ -56,6 +57,7 @@ async def get_household(
     return await household_service.get_household(db, current_user.id, household_id)
 
 
+# Tạo mã mời tham gia nhóm hộ gia đình (chỉ chủ nhóm)
 @router.post("/{household_id}/invites", response_model=HouseholdInviteResponse, status_code=201)
 async def create_invite(
     household_id: str,
@@ -109,6 +111,7 @@ async def list_household_transactions(
     return await household_service.list_household_transactions(db, current_user.id, household_id)
 
 
+# Quản lý ngân sách cá nhân hoặc ngân sách chung theo hộ gia đình
 @budgets_router.get("", response_model=list[BudgetResponse])
 async def list_budgets(
     household_id: str | None = Query(default=None),

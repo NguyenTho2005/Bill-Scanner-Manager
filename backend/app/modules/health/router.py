@@ -13,11 +13,13 @@ def get_health_storage() -> StorageClient:
     return StorageClient()
 
 
+# Kiểm tra tình trạng hoạt động cơ bản của API (liveness probe)
 @router.get("/health")
 async def health_check() -> dict[str, str]:
     return {"status": "ok"}
 
 
+# Kiểm tra khả năng kết nối tới cơ sở dữ liệu và kho lưu trữ S3/MinIO (readiness probe)
 @router.get("/health/ready")
 async def readiness_check(
     db: AsyncSession = Depends(get_db),
@@ -39,6 +41,7 @@ async def readiness_check(
     }
 
 
+# Trả về phiên bản ứng dụng và môi trường đang chạy
 @router.get("/health/version")
 async def version_info() -> dict[str, str]:
     return {"version": settings.APP_VERSION, "environment": settings.ENVIRONMENT}

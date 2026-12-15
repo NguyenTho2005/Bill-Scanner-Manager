@@ -28,11 +28,13 @@ from .schemas import DeleteAccountResponse, ExportJobResponse
 logger = structlog.get_logger(__name__)
 
 
+# Dịch vụ xuất dữ liệu người dùng và xóa tài khoản kèm dọn dẹp dữ liệu đám mây
 class PrivacyService:
     def __init__(self, storage: StorageClient) -> None:
         self.storage = storage
         self._cleanup_tasks: set[asyncio.Task[None]] = set()
 
+    # Tạo job xuất toàn bộ giao dịch, danh mục, ngân sách, media ra JSON và đẩy lên S3
     async def request_export(
         self,
         db: AsyncSession,
@@ -197,6 +199,8 @@ class PrivacyService:
             created_at=job.created_at,
         )
 
+    # Lên lịch xóa tài khoản sau 30 ngày, thu hồi ngay token/thiết bị và chạy dọn nền
+    # Thời gian ân hạn mặc định 30 ngày trước khi xóa hoàn toàn tài khoản
     async def request_account_deletion(
         self,
         db: AsyncSession,

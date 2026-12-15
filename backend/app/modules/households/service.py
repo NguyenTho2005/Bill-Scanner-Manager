@@ -38,6 +38,7 @@ async def get_user_household_ids(db: AsyncSession, user_id: str) -> list[str]:
     return list(result.scalars().all())
 
 
+# Kiểm tra nhóm tồn tại và quyền thành viên (hoặc chủ nhóm) trước khi thao tác
 async def require_household_membership(
     db: AsyncSession,
     household_id: str,
@@ -71,6 +72,7 @@ async def require_household_membership(
     return member
 
 
+# Ghi nhận thay đổi ngân sách vào ChangeLog để các thành viên khác đồng bộ về máy
 async def _append_changelog(
     db: AsyncSession,
     *,
@@ -101,7 +103,9 @@ async def _append_changelog(
         cl.sequence = int(mx) + 1
 
 
+# Dịch vụ quản lý hộ gia đình, lời mời, ngân sách chung và giao dịch chia sẻ
 class HouseholdService:
+    # Tạo nhóm hộ gia đình mới và gán người tạo làm owner
     async def create_household(
         self,
         db: AsyncSession,
@@ -192,6 +196,7 @@ class HouseholdService:
             members=members,
         )
 
+    # Phát hành mã mời ngẫu nhiên có thời hạn và deep link tham gia nhóm
     async def create_invite(
         self,
         db: AsyncSession,
@@ -223,6 +228,7 @@ class HouseholdService:
             created_at=now,
         )
 
+    # Xác nhận mã mời hợp lệ và thêm người dùng vào nhóm với vai trò member
     async def accept_invite(
         self,
         db: AsyncSession,
@@ -278,6 +284,7 @@ class HouseholdService:
         await db.commit()
         return await self.get_household(db, user_id, target_hh_id)
 
+    # Xóa thành viên khỏi nhóm; chặn owner rời nhóm nếu chưa chuyển quyền sở hữu
     async def remove_member(
         self,
         db: AsyncSession,
@@ -365,6 +372,7 @@ class HouseholdService:
 
         return await self._build_budget_response(db, user_id, budget)
 
+    # Tạo hoặc cập nhật ngân sách cá nhân/nhóm và phát ChangeLog đồng bộ
     async def create_budget(
         self,
         db: AsyncSession,
@@ -466,6 +474,7 @@ class HouseholdService:
         )
         await db.commit()
 
+    # Lấy danh sách giao dịch được đánh dấu chia sẻ (is_shared=True) trong nhóm
     async def list_household_transactions(
         self,
         db: AsyncSession,
@@ -519,6 +528,7 @@ class HouseholdService:
             created_by_name=member_names.get(tx.user_id, tx.user_id),
         )
 
+    # Tính tổng đã chi trong kỳ ngân sách từ các giao dịch đã xác nhận (cá nhân hoặc chia sẻ)
     async def _build_budget_response(
         self,
         db: AsyncSession,
@@ -542,6 +552,7 @@ class HouseholdService:
                 .order_by(Transaction.occurred_at.desc())
             )
             txs = list((await db.execute(tx_stmt)).scalars().all())
+            # Chỉ lấy tối đa 10 giao dịch chia sẻ gần nhất để hiển thị tóm tắt trong ngân sách
             recent = [self._to_shared_tx_response(tx, member_names) for tx in txs[:10]]
             spent_dec = sum((Decimal(str(tx.amount)) for tx in txs), Decimal("0"))
         else:
@@ -558,6 +569,7 @@ class HouseholdService:
             spent_dec = Decimal(str(spent_val or 0))
             recent = []
 
+        # Công thức tính tỷ lệ sử dụng ngân sách: số tiền đã chi / hạn mức
         limit_dec = Decimal(str(budget.amount_limit))
         progress = float(spent_dec / limit_dec) if limit_dec > 0 else 0.0
         return BudgetResponse(

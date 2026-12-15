@@ -22,6 +22,7 @@ from app.modules.ocr.schemas import (
     ReceiptLineItemSchema,
 )
 
+# Danh sách mã danh mục hợp lệ mà mô hình Cloud Vision được phép trả về
 ALLOWED_CATEGORY_IDS = frozenset(
     {
         "food_drinks",
@@ -57,6 +58,7 @@ PRODUCT_SYSTEM_PROMPT = (
 )
 
 
+# Chuẩn hóa giá trị số từ kết quả AI về chuỗi thập phân 4 chữ số sau dấu phẩy
 def _normalize_decimal(val: Any) -> str | None:
     if val is None or val == "":
         return None
@@ -70,6 +72,7 @@ def _normalize_decimal(val: Any) -> str | None:
     return f"{dec.quantize(Decimal('0.0001'))}"
 
 
+# Trích xuất đối tượng JSON hợp lệ từ phản hồi văn bản của mô hình Vision
 def _extract_json_object(content: str) -> dict[str, Any]:
     cleaned = content.strip()
     fence = re.search(r"```(?:json)?\s*(\{.*\})\s*```", cleaned, flags=re.DOTALL)
@@ -109,6 +112,7 @@ class CloudVisionService:
     def is_configured(self) -> bool:
         return bool(self._base_url and self._api_key)
 
+    # Trích xuất dữ liệu hóa đơn: gọi Vision API và chuẩn hóa các trường tổng tiền, món hàng
     async def analyze_receipt(self, request: AnalyzeImageRequest) -> AnalyzeReceiptResponse:
         data = await self._call_vision_json(
             system_prompt=RECEIPT_SYSTEM_PROMPT,
@@ -151,6 +155,8 @@ class CloudVisionService:
                     )
                 )
 
+        # Ngưỡng tin cậy tối thiểu 0.70; nếu thấp hơn hoặc thiếu tổng tiền sẽ gắn cờ kiểm tra lại
+        # Đánh dấu cần người dùng rà soát lại nếu thiếu tổng tiền hoặc độ tin cậy dưới 0.70
         requires_review = total_str is None or (total_conf or 0.0) < 0.70
 
         return AnalyzeReceiptResponse(
@@ -171,6 +177,7 @@ class CloudVisionService:
             model=self._model,
         )
 
+    # Phân loại ảnh sản phẩm sang danh mục hệ thống và nhận diện giá bán nếu có
     async def classify_product(self, request: AnalyzeImageRequest) -> ClassifyProductResponse:
         data = await self._call_vision_json(
             system_prompt=PRODUCT_SYSTEM_PROMPT,
@@ -207,6 +214,7 @@ class CloudVisionService:
             model=self._model,
         )
 
+    # Gửi ảnh base64 tới endpoint /chat/completions của nhà cung cấp Vision và parse JSON
     async def _call_vision_json(
         self,
         *,

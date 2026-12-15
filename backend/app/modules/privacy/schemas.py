@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 
+# Schema phản hồi cho tác vụ xuất dữ liệu và yêu cầu xóa tài khoản
 class ExportJobResponse(BaseModel):
     job_id: str
     status: Literal["queued", "processing", "ready", "failed", "expired"]

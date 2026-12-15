@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 
+# Schema dữ liệu đầu vào/ra cho luồng đăng nhập, làm mới token và quản lý thiết bị
 class AuthExchangeRequest(BaseModel):
     provider: Literal["apple", "google", "dev_mock"]
     id_token: str

@@ -68,6 +68,7 @@ class _BaseJWKSVerifier:
                 f"{self.provider} login is not configured: missing client ID "
                 f"({'GOOGLE_CLIENT_ID' if self.provider == 'google' else 'APPLE_CLIENT_ID'})"
             )
+        # Giải mã và xác minh chữ ký RS256 cùng audience qua JWKS của nhà cung cấp
         try:
             signing_key = self._jwks_client.get_signing_key_from_jwt(id_token)
             payload: dict[str, Any] = jwt.decode(
@@ -126,6 +127,7 @@ class AppleOIDCVerifier(_BaseJWKSVerifier):
         return settings.APPLE_CLIENT_ID
 
 
+# Bộ xác thực token giả lập chỉ hoạt động khi DEV_AUTH_ENABLED=true
 class DevMockOIDCVerifier(OIDCVerifier):
     async def verify(self, id_token: str) -> OIDCClaims:
         if not settings.DEV_AUTH_ENABLED:
@@ -145,6 +147,7 @@ class DevMockOIDCVerifier(OIDCVerifier):
             raise UnauthorizedError("Invalid mock token format") from exc
 
 
+# Trả về bộ xác thực OIDC tương ứng với nhà cung cấp đăng nhập
 def get_verifier(provider: str) -> OIDCVerifier:
     if provider == "google":
         return GoogleOIDCVerifier()

@@ -8,9 +8,11 @@ from pydantic import BaseModel, Field, field_validator
 
 from app.core.errors import MediaValidationError
 
+# Giới hạn ảnh gửi phân tích OCR tối đa 5 MB sau khi giải mã base64
 MAX_OCR_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB compressed image cap
 
 
+# Kiểm tra dữ liệu ảnh base64 đầu vào: giới hạn 5 MB và đối chiếu magic bytes JPEG/PNG/WebP
 class AnalyzeImageRequest(BaseModel):
     image_base64: str = Field(min_length=16)
     content_type: Literal["image/jpeg", "image/png", "image/webp"] = "image/jpeg"

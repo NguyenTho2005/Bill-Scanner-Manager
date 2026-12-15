@@ -10,6 +10,7 @@ from app.core.security import generate_ulid
 logger = get_logger(__name__)
 
 
+# Gắn mã định danh request_id vào context log và header phản hồi để truy vết
 class RequestIDMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         req_id = request.headers.get("X-Request-ID", generate_ulid())
@@ -23,6 +24,7 @@ class RequestIDMiddleware(BaseHTTPMiddleware):
         return response
 
 
+# Đo thời gian xử lý mỗi HTTP request và ghi log kết quả
 class RequestTimingMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         start_time = time.perf_counter()
@@ -39,6 +41,7 @@ class RequestTimingMiddleware(BaseHTTPMiddleware):
         return response
 
 
+# Bổ sung các HTTP header bảo mật cơ bản cho mọi phản hồi API
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         response = await call_next(request)

@@ -27,6 +27,7 @@ def rate_limit_key(request: Request) -> str:
     ip = get_remote_address(request) or "unknown"
     auth = request.headers.get("Authorization", "")
     user_id = ""
+    # Trích xuất user_id từ sub của Bearer token để phân tách hạn mức theo người dùng
     if auth.startswith("Bearer "):
         try:
             payload = jwt.decode(auth[7:], options={"verify_signature": False})
@@ -45,6 +46,7 @@ limiter = Limiter(
 )
 
 # Limit values, read from settings at import time (routes decorate with these).
+# Ngưỡng giới hạn tần suất request theo phút (đọc từ biến môi trường trong Settings)
 AUTH_LIMIT: str = f"{settings.RATE_LIMIT_AUTH_PER_MIN}/minute"
 SYNC_PUSH_LIMIT: str = f"{settings.RATE_LIMIT_SYNC_PUSH_PER_MIN}/minute"
 SYNC_PULL_LIMIT: str = f"{settings.RATE_LIMIT_SYNC_PULL_PER_MIN}/minute"

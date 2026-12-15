@@ -6,6 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base
 
 
+# Công việc xuất dữ liệu cá nhân ra file JSON lưu tạm trên S3/MinIO
 class ExportJob(Base):
     __tablename__ = "export_jobs"
     id: Mapped[str] = mapped_column(String, primary_key=True)
@@ -17,6 +18,7 @@ class ExportJob(Base):
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+# Yêu cầu xóa tài khoản kèm thời gian ân hạn 30 ngày và trạng thái dọn dữ liệu
 class AccountDeletionRequest(Base):
     __tablename__ = "account_deletion_requests"
     id: Mapped[str] = mapped_column(String, primary_key=True)

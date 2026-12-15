@@ -20,6 +20,7 @@ def get_privacy_service() -> PrivacyService:
     return PrivacyService(StorageClient())
 
 
+# Quyền riêng tư: yêu cầu xuất toàn bộ dữ liệu cá nhân ra file JSON
 @router.get("/export", response_model=ExportJobResponse)
 async def request_export(
     current_user: User = Depends(get_current_user),
@@ -40,6 +41,7 @@ async def get_export_job(
     return await service.get_export_job(db, current_user.id, job_id)
 
 
+# Yêu cầu xóa tài khoản (bắt buộc phiên xác thực mới trong vòng 5 phút)
 @router.delete("", response_model=DeleteAccountResponse)
 async def request_account_deletion(
     request: Request,
@@ -59,6 +61,7 @@ async def request_account_deletion(
     )
 
 
+# Lấy thông tin tài khoản hiện tại của người dùng
 @router.get("")
 async def get_me(
     current_user: User = Depends(get_current_user),

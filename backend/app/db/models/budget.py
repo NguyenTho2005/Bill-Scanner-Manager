@@ -7,6 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base
 
 
+# Ngân sách chi tiêu theo danh mục, kỳ hạn và ngưỡng cảnh báo 80/100/120%
 class Budget(Base):
     __tablename__ = "budgets"
     id: Mapped[str] = mapped_column(String, primary_key=True)

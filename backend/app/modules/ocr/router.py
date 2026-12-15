@@ -34,6 +34,7 @@ def _not_implemented() -> AppError:
     )
 
 
+# Nhận dạng OCR hóa đơn: phân tích ảnh hóa đơn bằng Cloud Vision khi người dùng bật opt-in
 @router.post("/analyze-receipt", response_model=AnalyzeReceiptResponse)
 @limiter.limit(ASSISTANT_LIMIT)
 async def analyze_receipt(
@@ -46,6 +47,7 @@ async def analyze_receipt(
     return await service.analyze_receipt(payload)
 
 
+# Phân loại sản phẩm và gợi ý giá bán từ ảnh chụp món đồ qua Cloud Vision
 @router.post("/classify-product", response_model=ClassifyProductResponse)
 @limiter.limit(ASSISTANT_LIMIT)
 async def classify_product(
@@ -58,6 +60,7 @@ async def classify_product(
     return await service.classify_product(payload)
 
 
+# Các endpoint placeholder cho tác vụ OCR bất đồng bộ dự kiến ở giai đoạn P2
 @router.post("/jobs")
 async def create_ocr_job() -> None:
     raise _not_implemented()

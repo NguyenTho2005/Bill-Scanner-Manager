@@ -42,6 +42,7 @@ SENSITIVE_KEYS = frozenset(
 )
 
 
+# Ẩn thông tin nhạy cảm (token, số tiền, nội dung hóa đơn, pre-signed URL) trong log
 def _redact_value(value: Any) -> Any:
     if isinstance(value, str) and "X-Amz-Signature" in value:
         return "***REDACTED_URL***"
@@ -55,6 +56,7 @@ def _redact_value(value: Any) -> Any:
     return value
 
 
+# Gắn request_id, user_id, device_id từ context vào mọi bản ghi log
 def add_context_vars(
     logger: structlog.types.BindableLogger, method_name: str, event_dict: dict[str, Any]
 ) -> dict[str, Any]:
@@ -70,6 +72,7 @@ def add_context_vars(
     return event_dict
 
 
+# Lọc và che toàn bộ khóa nhạy cảm ở cấp gốc của log event
 def redact_sensitive_data(
     logger: structlog.types.BindableLogger, method_name: str, event_dict: dict[str, Any]
 ) -> dict[str, Any]:
@@ -81,6 +84,7 @@ def redact_sensitive_data(
     return event_dict
 
 
+# Cấu hình structlog theo môi trường (JSON cho production, Console cho dev)
 def configure_logging(environment: str) -> None:
     shared_processors: list[Any] = [
         structlog.contextvars.merge_contextvars,

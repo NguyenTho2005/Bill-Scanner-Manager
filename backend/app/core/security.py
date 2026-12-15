@@ -22,6 +22,7 @@ def create_access_token(user_id: str, device_id: str, auth_time: int) -> str:
 
     B.3: lifetime from Settings.ACCESS_TOKEN_EXPIRE_MINUTES (15 minutes).
     """
+    # Ký JWT bằng khóa riêng RSA với thời hạn sống cấu hình sẵn
     expire = datetime.now(UTC) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     to_encode = {
         "sub": user_id,
@@ -32,6 +33,7 @@ def create_access_token(user_id: str, device_id: str, auth_time: int) -> str:
     return jwt.encode(to_encode, settings.JWT_PRIVATE_KEY_PEM, algorithm=settings.JWT_ALGORITHM)
 
 
+# Độ dài 32 byte ngẫu nhiên (~43 ký tự URL-safe) cho mỗi refresh token
 def create_refresh_token() -> tuple[str, str]:
     """Create a random opaque refresh token + its SHA-256 stored hash (B.2)."""
     plain_token = secrets.token_urlsafe(32)
@@ -45,6 +47,7 @@ def hash_token(token: str) -> str:
 
 def verify_access_token(token: str) -> dict[str, Any]:
     """Verify and decode an access JWT (B.1)."""
+    # Kiểm tra chữ ký RS256 và thời hạn của access token
     try:
         decoded = jwt.decode(
             token, settings.JWT_PUBLIC_KEY_PEM, algorithms=[settings.JWT_ALGORITHM]
@@ -56,6 +59,7 @@ def verify_access_token(token: str) -> dict[str, Any]:
         raise UnauthorizedError("Invalid access token") from exc
 
 
+# Định dạng cursor 18 chữ số tăng dần phục vụ phân trang kéo đồng bộ
 def encode_cursor(sequence: int) -> str:
     """C2 — encode a BigSerial sequence into the sync cursor format."""
     return f"seq_{sequence:018d}"

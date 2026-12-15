@@ -7,6 +7,7 @@ from app.modules.sync.entity_serializer import ENTITY_TYPE_MAP, get_entity
 from app.modules.sync.schemas import SyncOperation
 
 
+# Kết quả kiểm tra xung đột đồng bộ giữa phiên bản client gửi lên và server
 class ConflictResult:
     def __init__(
         self, is_conflict: bool, conflict_type: str | None = None, server_entity: Any | None = None
@@ -16,6 +17,7 @@ class ConflictResult:
         self.server_entity = server_entity
 
 
+# Đối chiếu base_revision và trạng thái xóa để quyết định xung đột (server-wins)
 async def check_and_resolve(
     db: AsyncSession,
     operation: SyncOperation,
@@ -49,6 +51,7 @@ async def check_and_resolve(
     server_revision = getattr(entity, "revision", 0)
     deleted_at = getattr(entity, "deleted_at", None)
 
+    # Áp dụng quy tắc phát hiện xung đột riêng cho thao tác upsert và delete
     if operation.operation == "upsert":
         if deleted_at is not None and operation.base_revision <= server_revision:
             return ConflictResult(

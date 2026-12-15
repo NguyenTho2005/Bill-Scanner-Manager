@@ -18,6 +18,7 @@ from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+# Quản lý cấu hình ứng dụng từ biến môi trường và file .env
 class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
 
@@ -54,6 +55,7 @@ class Settings(BaseSettings):
             "JWT_PUBLIC_KEY_PEM is empty. Example: /run/secrets/jwt_public_key"
         ),
     )
+    # Thời hạn access token (phút) và refresh token (ngày)
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRE_DAYS: int = 90
 
@@ -80,21 +82,25 @@ class Settings(BaseSettings):
     S3_REGION: str = "us-east-1"
     S3_ACCESS_KEY: str = ""
     S3_SECRET_KEY: str = ""
+    # Thời hạn sống của pre-signed URL tải lên (15 phút) và tải xuống (5 phút)
     S3_UPLOAD_URL_TTL: int = 900  # 15 minutes
     S3_DOWNLOAD_URL_TTL: int = 300  # 5 minutes
 
     # ── Media Limits ──────────────────────────────────────────────────────────
+    # Giới hạn dung lượng từng loại ảnh (20MB gốc, 5MB nén, 200KB thumb) và quota 2GB/user
     MEDIA_MAX_ORIGINAL_BYTES: int = 20 * 1024 * 1024  # 20 MB
     MEDIA_MAX_COMPRESSED_BYTES: int = 5 * 1024 * 1024  # 5 MB
     MEDIA_MAX_THUMBNAIL_BYTES: int = 200 * 1024  # 200 KB
     MEDIA_QUOTA_PER_USER_BYTES: int = 2 * 1024 * 1024 * 1024  # 2 GB
 
     # ── Sync ──────────────────────────────────────────────────────────────────
+    # Tham số đồng bộ: tối đa 100 op/lần đẩy, 200 bản ghi/lần kéo, lưu idempotency 7 ngày
     SYNC_MAX_PUSH_OPS: int = 100
     SYNC_MAX_PULL_LIMIT: int = 200
     SYNC_IDEMPOTENCY_TTL_DAYS: int = 7
 
     # ── Account Lifecycle ─────────────────────────────────────────────────────
+    # Số ngày ân hạn trước khi xóa vĩnh viễn tài khoản và thời hạn link export (24 giờ)
     ACCOUNT_DELETION_GRACE_DAYS: int = 30
     EXPORT_DOWNLOAD_URL_TTL: int = 86400  # 24 hours
 
@@ -131,6 +137,7 @@ class Settings(BaseSettings):
         case_sensitive=True,
     )
 
+    # Tải khóa RSA từ đường dẫn file PEM khi không truyền trực tiếp qua biến môi trường
     @staticmethod
     def _load_pem_file(path: str) -> str:
         """Read a PEM key file; raise a clear error when missing/unreadable."""
@@ -168,6 +175,7 @@ class Settings(BaseSettings):
                 self, "JWT_PUBLIC_KEY_PEM", self._load_pem_file(self.JWT_PUBLIC_KEY_PATH)
             )
 
+        # Tự sinh cặp khóa RSA tạm thời trong môi trường dev khi chưa cấu hình sẵn khóa JWT
         if self.DEV_AUTH_ENABLED and not self.JWT_PRIVATE_KEY_PEM:
             private_key = rsa.generate_private_key(
                 public_exponent=65537,
@@ -201,6 +209,7 @@ class Settings(BaseSettings):
                 "Set DEV_AUTH_ENABLED=false."
             )
 
+        # Bắt buộc phải có khóa JWT khi chạy trên môi trường production
         if self.is_production and not self.JWT_PRIVATE_KEY_PEM:
             raise RuntimeError(
                 "Production requires JWT keys: set JWT_PRIVATE_KEY_PEM / "

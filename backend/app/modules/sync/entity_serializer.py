@@ -13,6 +13,7 @@ from app.db.models.media import Media
 from app.db.models.receipt import ReceiptExtraction, ReceiptLineItem
 from app.db.models.transaction import Transaction
 
+# Ánh xạ tên entity đồng bộ sang model SQLAlchemy tương ứng
 ENTITY_TYPE_MAP: dict[str, type[Any]] = {
     "transaction": Transaction,
     "category": Category,
@@ -63,6 +64,7 @@ async def get_household_member_names(
     }
 
 
+# Chuyển bản ghi ORM thành payload JSON đồng bộ, lược bỏ trường nội bộ nhạy cảm
 def serialize_entity(
     entity_type: str,
     row: Any,
@@ -92,6 +94,7 @@ def serialize_entity(
     return payload
 
 
+# Lọc và chuyển kiểu payload từ client thành dict cột hợp lệ để ghi xuống DB
 def deserialize_upsert_payload(
     entity_type: str,
     payload: dict[str, Any],
@@ -120,6 +123,7 @@ def deserialize_upsert_payload(
     return kwargs
 
 
+# Truy vấn bản ghi theo quyền sở hữu cá nhân hoặc thành viên nhóm hộ gia đình
 async def get_entity(
     db: AsyncSession,
     entity_type: str,
@@ -167,6 +171,7 @@ async def get_entity(
     return result.scalar_one_or_none()
 
 
+# Ghi nhận thêm mới hoặc cập nhật bản ghi và trả về household_id cần phát ChangeLog
 async def upsert_entity(
     db: AsyncSession,
     entity_type: str,
@@ -252,6 +257,7 @@ async def upsert_entity(
     return revision, changelog_hh_id
 
 
+# Đánh dấu xóa mềm (tombstone) để lan truyền thao tác xóa tới các thiết bị khác
 async def tombstone_entity(
     db: AsyncSession,
     entity_type: str,

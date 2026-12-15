@@ -22,6 +22,7 @@ def get_media_service() -> MediaService:
     return MediaService(StorageClient())
 
 
+# Quản lý ảnh: khởi tạo phiên upload với pre-signed URL lên S3/MinIO
 @router.post("/upload-intents", response_model=UploadIntentResponse)
 async def create_upload_intent(
     request: UploadIntentRequest,
@@ -32,6 +33,7 @@ async def create_upload_intent(
     return await service.create_upload_intent(db, current_user.id, request)
 
 
+# Xác nhận hoàn tất upload và kiểm tra tính toàn vẹn tệp ảnh
 @router.post("/{media_id}/complete", response_model=CompleteUploadResponse)
 async def complete_upload(
     media_id: str,
@@ -44,6 +46,7 @@ async def complete_upload(
     return await service.complete_upload(db, current_user.id, media_id, request, device_id)
 
 
+# Cấp pre-signed URL tạm thời để tải ảnh xuống
 @router.get("/{media_id}/download-intent", response_model=DownloadIntentResponse)
 async def get_download_intent(
     media_id: str,
@@ -54,6 +57,7 @@ async def get_download_intent(
     return await service.get_download_intent(db, current_user.id, media_id)
 
 
+# Đánh dấu xóa ảnh và dọn object trên kho lưu trữ
 @router.delete("/{media_id}", status_code=204)
 async def delete_media(
     media_id: str,

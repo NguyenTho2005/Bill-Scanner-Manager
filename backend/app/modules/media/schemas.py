@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
+# Schema yêu cầu và phản hồi cho quy trình tải lên, tải xuống tệp ảnh
 class UploadIntentRequest(BaseModel):
     media_type: Literal[
         "product",

@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
+# Schema dữ liệu cho nhóm hộ gia đình, lời mời, giao dịch chia sẻ và ngân sách
 class CreateHouseholdRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
     display_name: str | None = Field(default=None, max_length=80)
@@ -26,6 +27,7 @@ class HouseholdResponse(BaseModel):
     members: list[HouseholdMemberResponse]
 
 
+# Thời hạn hiệu lực mã mời mặc định 72 giờ (giới hạn cho phép từ 1 đến 720 giờ)
 class CreateInviteRequest(BaseModel):
     expires_in_hours: int = Field(default=72, ge=1, le=720)
 

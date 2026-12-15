@@ -37,6 +37,7 @@ class StorageClient:
         ["image/jpeg", "image/png", "image/heic", "image/webp"]
     )
 
+    # Thiết lập cấu hình S3/MinIO tách riêng endpoint nội bộ và endpoint ký URL công khai
     def __init__(self) -> None:
         settings = get_settings()
         self._session = get_session()

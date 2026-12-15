@@ -6,6 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base
 
 
+# Metadata ảnh hóa đơn/sản phẩm lưu trên S3/MinIO kèm hash kiểm tra toàn vẹn
 class Media(Base):
     __tablename__ = "media"
     id: Mapped[str] = mapped_column(String, primary_key=True)

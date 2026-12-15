@@ -7,6 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base
 
 
+# Kết quả trích xuất dữ liệu từ hóa đơn (không lưu raw OCR text trên server)
 class ReceiptExtraction(Base):
     __tablename__ = "receipt_extractions"
     transaction_id: Mapped[str] = mapped_column(
@@ -33,6 +34,7 @@ class ReceiptExtraction(Base):
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+# Từng dòng món hàng được trích xuất từ hóa đơn gắn với giao dịch cha
 class ReceiptLineItem(Base):
     __tablename__ = "receipt_line_items"
     id: Mapped[str] = mapped_column(String, primary_key=True)

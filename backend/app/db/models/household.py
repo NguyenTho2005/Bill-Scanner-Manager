@@ -6,6 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base
 
 
+# Nhóm hộ gia đình để chia sẻ giao dịch và ngân sách chung
 class Household(Base):
     __tablename__ = "households"
 
@@ -17,6 +18,7 @@ class Household(Base):
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+# Thành viên thuộc nhóm hộ gia đình kèm vai trò owner hoặc member
 class HouseholdMember(Base):
     __tablename__ = "household_members"
 
@@ -29,6 +31,7 @@ class HouseholdMember(Base):
     __table_args__ = (Index("ix_household_members_user_id", "user_id"),)
 
 
+# Mã mời tham gia nhóm hộ gia đình có thời hạn và trạng thái thu hồi
 class HouseholdInvite(Base):
     __tablename__ = "household_invites"
 

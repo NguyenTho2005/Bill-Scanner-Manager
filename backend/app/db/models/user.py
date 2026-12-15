@@ -6,6 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base
 
 
+# Hồ sơ người dùng và trạng thái lên lịch xóa tài khoản
 class User(Base):
     __tablename__ = "users"
     id: Mapped[str] = mapped_column(String, primary_key=True)
@@ -16,6 +17,7 @@ class User(Base):
     )
 
 
+# Danh tính OIDC (Apple, Google, dev_mock) liên kết với tài khoản người dùng
 class AuthIdentity(Base):
     __tablename__ = "auth_identities"
     id: Mapped[str] = mapped_column(String, primary_key=True)
@@ -29,6 +31,7 @@ class AuthIdentity(Base):
     )
 
 
+# Thiết bị đã đăng ký của người dùng phục vụ đồng bộ và thu hồi phiên
 class Device(Base):
     __tablename__ = "devices"
     id: Mapped[str] = mapped_column(String, primary_key=True)
@@ -41,6 +44,7 @@ class Device(Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+# Refresh token lưu dưới dạng hash theo family để phát hiện tái sử dụng bất thường
 class RefreshToken(Base):
     __tablename__ = "refresh_tokens"
     id: Mapped[str] = mapped_column(String, primary_key=True)

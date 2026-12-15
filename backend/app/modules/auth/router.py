@@ -24,6 +24,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 auth_service = AuthService()
 
 
+# Đăng nhập / Xác thực người dùng: đổi OIDC id_token lấy cặp access và refresh token
 @router.post("/exchange", response_model=AuthExchangeResponse)
 @limiter.limit(AUTH_LIMIT)
 async def exchange_token(
@@ -34,6 +35,7 @@ async def exchange_token(
     return await auth_service.exchange_token(db, body)
 
 
+# Làm mới phiên đăng nhập bằng refresh token rotation
 @router.post("/refresh", response_model=RefreshResponse)
 @limiter.limit(AUTH_LIMIT)
 async def refresh_tokens(
@@ -44,6 +46,7 @@ async def refresh_tokens(
     return await auth_service.refresh_tokens(db, body)
 
 
+# Tạo id_token giả lập phục vụ kiểm thử nội bộ khi bật DEV_AUTH_ENABLED
 @router.post("/dev-token")
 @limiter.limit(AUTH_LIMIT)
 async def generate_dev_token(request: Request, body: DevMockTokenRequest) -> dict[str, str]:
@@ -69,6 +72,7 @@ async def register_device(
     return await auth_service.register_device(db, current_user.id, request)
 
 
+# Liệt kê các thiết bị đang hoạt động của người dùng hiện tại
 @devices_router.get("", response_model=list[DeviceResponse])
 async def list_devices(
     current_user: User = Depends(get_current_user),
@@ -78,6 +82,7 @@ async def list_devices(
     return await auth_service.list_devices(db, current_user.id, current_device.id)
 
 
+# Thu hồi quyền truy cập của một thiết bị cụ thể (đăng xuất từ xa)
 @devices_router.delete("/{device_id}")
 async def revoke_device(
     device_id: str,

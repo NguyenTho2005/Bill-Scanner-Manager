@@ -25,6 +25,7 @@ from app.middleware import RequestIDMiddleware, RequestTimingMiddleware, Securit
 logger = structlog.get_logger(__name__)
 
 
+# Chuyển lỗi vượt giới hạn tần suất sang định dạng lỗi chuẩn của ứng dụng
 def rate_limit_exceeded_handler(request: Request, exc: Exception) -> JSONResponse:
     """Convert slowapi RateLimitExceeded into the standard AppError envelope."""
     request_id = getattr(request.state, "request_id", "unknown")
@@ -43,6 +44,7 @@ def rate_limit_exceeded_handler(request: Request, exc: Exception) -> JSONRespons
     )
 
 
+# Khởi tạo ứng dụng FastAPI, cấu hình middleware, exception handler và router API
 def create_app() -> FastAPI:
     """Application factory — creates and configures the FastAPI app."""
     settings = get_settings()
@@ -61,6 +63,7 @@ def create_app() -> FastAPI:
             dev_auth_enabled=settings.DEV_AUTH_ENABLED,
         )
 
+        # Chặn khởi động nếu bật chế độ xác thực giả lập trên môi trường production
         if settings.DEV_AUTH_ENABLED and settings.is_production:
             raise RuntimeError(
                 "DEV_AUTH_ENABLED=true is NOT allowed in production environment. "
@@ -121,6 +124,7 @@ def create_app() -> FastAPI:
     from app.modules.privacy.router import router as privacy_router
     from app.modules.sync.router import router as sync_router
 
+    # Ghi nhận router kiểm tra trạng thái hệ thống và các nhóm API phiên bản v1
     # Health (no version prefix — required for load balancers)
     app.include_router(health_router)
 

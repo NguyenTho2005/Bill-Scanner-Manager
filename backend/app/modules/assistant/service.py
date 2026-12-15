@@ -52,6 +52,7 @@ class AssistantService:
     def model(self) -> str:
         return self._model
 
+    # Gửi câu hỏi kèm ngữ cảnh số liệu tổng hợp tới LLM tương thích OpenAI
     async def chat(self, request: AssistantChatRequest) -> AssistantChatResponse:
         """Forward the question to the provider and return plain text."""
         if not self.is_configured:
@@ -107,6 +108,7 @@ class AssistantService:
 
         return AssistantChatResponse(reply=reply, model=self._model)
 
+    # Ghép system prompt, dữ liệu chi tiêu tổng hợp, lịch sử hội thoại và câu hỏi mới
     def _build_messages(self, request: AssistantChatRequest) -> list[dict[str, str]]:
         system = SYSTEM_PROMPT
         if request.context:

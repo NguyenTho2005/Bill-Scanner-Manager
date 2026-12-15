@@ -22,6 +22,7 @@ from .storage import StorageClient
 logger = structlog.get_logger()
 
 
+# Dịch vụ quản lý vòng đời ảnh đính kèm: cấp URL upload, xác thực file và xóa
 class MediaService:
     def __init__(self, storage: StorageClient):
         self.storage = storage
@@ -31,6 +32,7 @@ class MediaService:
         self.upload_url_ttl = settings.S3_UPLOAD_URL_TTL
         self.download_url_ttl = settings.S3_DOWNLOAD_URL_TTL
 
+    # Kiểm tra hạn mức dung lượng người dùng và tạo pre-signed PUT URL để upload ảnh
     async def create_upload_intent(
         self,
         db: AsyncSession,
@@ -44,6 +46,7 @@ class MediaService:
         result = await db.execute(stmt)
         current_usage = result.scalar() or 0
 
+        # Kiểm tra quota: tổng dung lượng ảnh sẵn sàng + ảnh mới không vượt MAX_QUOTA_BYTES
         if current_usage + request.size_bytes > self.MAX_QUOTA_BYTES:
             raise QuotaExceededError()
 
@@ -88,6 +91,7 @@ class MediaService:
             expires_at=now + timedelta(seconds=self.upload_url_ttl),
         )
 
+    # Xác thực chữ ký magic bytes, kích thước, SHA-256 trước khi chuyển trạng thái ready
     async def complete_upload(
         self,
         db: AsyncSession,
@@ -117,6 +121,7 @@ class MediaService:
         actual_size = (
             metadata["size_bytes"] if "size_bytes" in metadata else metadata.get("ContentLength", 0)
         )
+        # Đối chiếu kích thước thực tế trên S3 với kích thước khai báo ban đầu và lúc xác nhận
         if actual_size != request.size_bytes or actual_size != media.size_bytes:
             raise MediaValidationError("Size mismatch")
 
@@ -155,6 +160,7 @@ class MediaService:
 
         return CompleteUploadResponse(media_id=media_id, state=media_state, revision=media_revision)
 
+    # Tạo pre-signed GET URL có thời hạn ngắn cho ảnh thuộc quyền sở hữu của người dùng
     async def get_download_intent(
         self,
         db: AsyncSession,
@@ -184,6 +190,7 @@ class MediaService:
             expires_at=now + timedelta(seconds=self.download_url_ttl),
         )
 
+    # Xóa mềm bản ghi media, ghi ChangeLog đồng bộ và xóa object bất đồng bộ trên S3
     async def delete_media(
         self,
         db: AsyncSession,

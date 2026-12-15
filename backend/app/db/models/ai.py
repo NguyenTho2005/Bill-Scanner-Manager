@@ -8,6 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base
 
 
+# Nhật ký suy luận AI phân loại sản phẩm hoặc trích xuất giá từ ảnh
 class AIInference(Base):
     __tablename__ = "ai_inferences"
     id: Mapped[str] = mapped_column(String, primary_key=True)

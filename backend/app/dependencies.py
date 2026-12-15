@@ -24,6 +24,7 @@ def auth_time_to_dt(ts: float) -> datetime:
     return datetime.fromtimestamp(ts, tz=UTC)
 
 
+# Xác thực người dùng từ Bearer token và tự tạo bản ghi dev nếu bật DEV_AUTH_ENABLED
 async def get_current_user(
     request: Request,
     token: HTTPAuthorizationCredentials = Depends(oauth2_scheme),
@@ -50,6 +51,7 @@ async def get_current_user(
             await db.flush()
         return user
 
+    # Giải mã JWT hợp lệ và kiểm tra tài khoản người dùng còn hoạt động
     payload = verify_access_token(cred)
     raw_user_id = payload.get("sub")
     if not isinstance(raw_user_id, str) or not raw_user_id:
@@ -78,6 +80,7 @@ async def get_current_user(
     return user
 
 
+# Xác thực thiết bị đang gọi API thuộc quyền sở hữu của người dùng và chưa bị thu hồi
 async def get_current_device(
     token: HTTPAuthorizationCredentials = Depends(oauth2_scheme),
     current_user: User = Depends(get_current_user),
@@ -133,6 +136,7 @@ def get_storage() -> "StorageClient":
     return StorageClient()
 
 
+# Yêu cầu phiên đăng nhập mới trong vòng 5 phút cho các thao tác nhạy cảm
 def require_recent_auth(
     token: HTTPAuthorizationCredentials = Depends(oauth2_scheme),
     current_user: User = Depends(get_current_user),
@@ -146,6 +150,7 @@ def require_recent_auth(
     auth_time = payload.get("auth_time", 0)
     current_time = datetime.now(UTC).timestamp()
 
+    # Ngưỡng 300 giây (5 phút): quá hạn này bắt buộc đăng nhập lại trước thao tác nhạy cảm
     if current_time - auth_time > 300:  # 5 minutes
         raise UnauthorizedError("Recent authentication required")
 

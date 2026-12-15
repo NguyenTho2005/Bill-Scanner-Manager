@@ -4,6 +4,7 @@ from typing import Any, Literal, Self
 from pydantic import BaseModel, model_validator
 
 
+# Schema hợp đồng dữ liệu cho đồng bộ push, pull và bootstrap
 class SyncOperation(BaseModel):
     operation_id: str
     entity_type: Literal[
@@ -26,6 +27,7 @@ class PushRequest(BaseModel):
     device_id: str
     operations: list[SyncOperation]
 
+    # Chặn gói push vượt quá 100 thao tác để tránh quá tải transaction DB
     @model_validator(mode="after")
     def validate_max_ops(self) -> Self:
         if len(self.operations) > 100:

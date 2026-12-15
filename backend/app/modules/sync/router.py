@@ -13,6 +13,7 @@ router = APIRouter(prefix="/sync", tags=["sync"])
 sync_service = SyncService()
 
 
+# Đồng bộ dữ liệu: nhận danh sách thao tác upsert/delete từ thiết bị lên máy chủ
 @router.post("/push", response_model=PushResponse)
 @limiter.limit(SYNC_PUSH_LIMIT)
 async def push(
@@ -28,6 +29,8 @@ async def push(
     return await sync_service.push(db, user_id, device_id, payload)
 
 
+# Đồng bộ dữ liệu: kéo các thay đổi phát sinh sau cursor hiện tại của thiết bị
+# Giới hạn mặc định 200 thay đổi mỗi lần kéo (phải nằm trong khoảng 1..200)
 @router.get("/pull", response_model=PullResponse)
 @limiter.limit(SYNC_PULL_LIMIT)
 async def pull(
@@ -41,6 +44,8 @@ async def pull(
     return await sync_service.pull(db, user_id, cursor, limit)
 
 
+# Đồng bộ dữ liệu: tải toàn bộ dữ liệu khởi tạo theo trang cho thiết bị mới
+# Kích thước trang bootstrap mặc định 100 bản ghi (phải nằm trong khoảng 1..100)
 @router.get("/bootstrap", response_model=BootstrapResponse)
 async def bootstrap(
     page: int = Query(default=0, ge=0),
